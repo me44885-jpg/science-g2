@@ -7,60 +7,67 @@ const LAB = {
   lines: {},                     // key -> [who, text]  (filled by each lab)
   cur: null, loops: {},
 };
-/* ---------- sound effects ---------- */
-const SFX = {};
-function sfx(name, vol = .8) {
-  if (LAB.muted) return;
-  try { const a = (SFX[name] ||= new Audio(LAB.sfxBase + name + '.mp3')).cloneNode(); a.volume = vol; a.play().catch(() => {}); } catch (e) {}
+/* ---------- audio engine (Web Audio: preloaded, no robotic fallback) ---------- */
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+const BUF = {};                       // url -> Promise<AudioBuffer>
+function load(url) {
+  return BUF[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
+    .then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).catch(e => { delete BUF[url]; console.warn('audio', e); return null; });
 }
-function loop(name, on, vol = .7) {
-  let a = LAB.loops[name];
+function preloadAll() {
+  Object.keys(LAB.lines).forEach(k => load(LAB.voiceBase + k + '.mp3'));
+  ['pop', 'whoosh', 'correct', 'wrong', 'award', 'tick', 'splash', 'rain', 'wind'].forEach(n => load(LAB.sfxBase + n + '.mp3'));
+}
+function unlock() { if (AC.state !== 'running') AC.resume(); }
+document.addEventListener('pointerdown', unlock, { capture: true });
+async function playBuf(url, vol = 1, loopIt = false) {
+  const b = await load(url); if (!b || LAB.muted) return null;
+  unlock();
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; src.loop = loopIt; g.gain.value = vol;
+  src.connect(g).connect(AC.destination); src.start(); return { src, g };
+}
+function sfx(name, vol = .8) { if (!LAB.muted) playBuf(LAB.sfxBase + name + '.mp3', vol); }
+async function loop(name, on, vol = .7) {
+  const cur = LAB.loops[name];
   if (on) {
-    if (LAB.muted) return;
-    if (!a) { a = LAB.loops[name] = new Audio(LAB.sfxBase + name + '.mp3'); a.loop = true; }
-    a.volume = 0; a.currentTime = 0; a.play().catch(() => {});
-    fade(a, vol, 600);
-  } else if (a) { fade(a, 0, 900, () => a.pause()); }
+    if (LAB.muted || cur) return;
+    LAB.loops[name] = 'starting';
+    const n = await playBuf(LAB.sfxBase + name + '.mp3', 0, true); if (!n) { delete LAB.loops[name]; return; }
+    LAB.loops[name] = n; n.g.gain.linearRampToValueAtTime(vol, AC.currentTime + .6);
+  } else if (cur && cur !== 'starting') {
+    delete LAB.loops[name]; cur.g.gain.setValueAtTime(cur.g.gain.value, AC.currentTime);
+    cur.g.gain.linearRampToValueAtTime(0, AC.currentTime + .9); cur.src.stop(AC.currentTime + 1);
+  } else if (cur === 'starting') { setTimeout(() => loop(name, false), 300); }
 }
-function fade(a, to, ms, done) {
-  const from = a.volume, t0 = performance.now();
-  (function f(t) { const k = Math.min(1, (t - t0) / ms); a.volume = Math.min(1, Math.max(0, from + (to - from) * k)); if (k < 1) requestAnimationFrame(f); else done && done(); })(t0);
-}
-/* ---------- character voices ---------- */
+/* ---------- character voices (recorded ElevenLabs voices only) ---------- */
+let VTOKEN = 0;
 function stopVoice() {
-  if (LAB.cur) { LAB.cur.pause(); LAB.cur = null; }
-  try { speechSynthesis.cancel(); } catch (e) {}
+  VTOKEN++;
+  if (LAB.cur) { try { LAB.cur.src.onended = null; LAB.cur.src.stop(); } catch (e) {} LAB.cur = null; }
   $$('.char').forEach(c => c.classList.remove('talking'));
 }
 function voice(key) {
   const L = LAB.lines[key]; if (!L) return Promise.resolve();
-  const [who, text] = L;
-  stopVoice();
-  const ch = $('.char.' + who); ch && ch.classList.add('talking');
-  const bub = document.querySelector(`[data-line="${key}"]`); if (bub) { $$('.bubble').forEach(b => b.classList.remove('live')); bub.classList.add('live'); }
-  if (LAB.muted) { ch && ch.classList.remove('talking'); return Promise.resolve(); }
-  return new Promise(res => {
-    const end = () => { ch && ch.classList.remove('talking'); res(); };
-    const a = new Audio(LAB.voiceBase + key + '.mp3');
-    LAB.cur = a;
-    a.onended = end;
-    a.onerror = () => {               // fallback while recordings are not ready: the device voice
-      try {
-        const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
-        u.pitch = who === 'boy' ? 1.6 : .75; u.rate = who === 'boy' ? 1.0 : .88;
-        u.onend = end; speechSynthesis.speak(u);
-      } catch (e) { end(); }
-    };
-    a.play().catch(() => a.onerror());
+  const who = L[0]; stopVoice(); const my = VTOKEN;
+  const ch = $('.panel.on .char.' + who) || $('.char.' + who);
+  const bub = document.querySelector(`.panel.on [data-line="${key}"]`) || document.querySelector(`[data-line="${key}"]`);
+  if (bub) { $$('.bubble').forEach(b => b.classList.remove('live')); bub.classList.add('live'); }
+  if (LAB.muted) return Promise.resolve();
+  return new Promise(async res => {
+    const n = await playBuf(LAB.voiceBase + key + '.mp3', 1);
+    if (!n) return res();
+    if (my !== VTOKEN) { try { n.src.stop(); } catch (e) {} return res(); }   // a newer line started meanwhile
+    LAB.cur = n; ch && ch.classList.add('talking');
+    n.src.onended = () => { if (LAB.cur === n) LAB.cur = null; ch && ch.classList.remove('talking'); res(); };
   });
 }
-async function voices(...keys) { for (const k of keys) { await voice(k); await new Promise(r => setTimeout(r, 250)); } }
+async function voices(...keys) { const my = VTOKEN + 1; for (const k of keys) { await voice(k); if (VTOKEN !== my + keys.indexOf(k)) return; await new Promise(r => setTimeout(r, 250)); } }
 /* ---------- mute + replay buttons ---------- */
 document.addEventListener('click', e => {
   const r = e.target.closest('[data-replay]'); if (r) voice(r.dataset.replay);
   const m = e.target.closest('#mute');
   if (m) { LAB.muted = !LAB.muted; m.textContent = LAB.muted ? '🔇' : '🔊'; m.setAttribute('aria-label', LAB.muted ? 'Sound off' : 'Sound on');
-    if (LAB.muted) { stopVoice(); Object.values(LAB.loops).forEach(a => a.pause()); } }
+    if (LAB.muted) { stopVoice(); Object.keys(LAB.loops).forEach(k => loop(k, false)); } }
 });
 /* ---------- steps ---------- */
 let STEP = 0; const onStep = {};
@@ -74,8 +81,9 @@ function go(n) {
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g && !g.disabled) { sfx('pop', .6); go(+g.dataset.go); } });
 /* ---------- start gate (browsers need one tap before sound) ---------- */
 function startGate(first) {
+  preloadAll();
   const g = $('#gate'); if (!g) return first();
-  g.querySelector('button').addEventListener('click', () => { g.classList.add('gone'); sfx('pop'); setTimeout(() => g.remove(), 500); first(); });
+  g.querySelector('button').addEventListener('click', () => { unlock(); g.classList.add('gone'); sfx('pop'); setTimeout(() => g.remove(), 500); first(); });
 }
 /* ---------- confetti ---------- */
 function confetti(ms = 3500) {
