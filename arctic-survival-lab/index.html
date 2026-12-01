@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arctic Survival Lab – Hot and Cold Deserts</title>
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.model{margin-top:12px;background:#EEF6FA;border:2px dashed var(--c2);border-radius:16px;padding:10px 14px;font-size:17px}
+.choice .pics{height:150px}
+/* warm test scene */
+.scene{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#dfeef5 url(img/arctic_bg.webp) center/cover;user-select:none}
+.scene .frostsky{position:absolute;inset:0;background:linear-gradient(180deg,rgba(150,180,205,.0),rgba(170,200,225,.0));transition:background 2s}
+.scene.cold .frostsky{background:linear-gradient(180deg,rgba(120,150,180,.35),rgba(200,225,240,.15))}
+canvas.snowfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bt{position:absolute;bottom:9%;width:18%;height:50%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center}
+.bt img{max-height:100%;max-width:100%;filter:drop-shadow(0 8px 6px rgba(40,60,80,.25));transition:filter 1s}
+.bt .frost{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(220,240,255,0),rgba(220,240,255,0));transition:opacity .6s;opacity:0;mix-blend-mode:screen}
+.bt .tag{position:absolute;top:-16%;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.94);border-radius:99px;padding:3px 12px 2px;font:800 clamp(12px,1.7vw,17px) "Baloo 2";color:var(--c1)}
+.th{position:absolute;bottom:9%;width:3.4%;height:52%;transform:translateX(-50%)}
+.th .tube{position:absolute;left:25%;right:25%;top:0;bottom:9%;background:rgba(255,255,255,.85);border:2px solid #fff;border-radius:99px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.th .tube i{position:absolute;left:0;right:0;bottom:0;height:100%;background:#D9352B;transition:height .25s,background .4s}
+.th .bulb{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:50%;background:#D9352B;border:2px solid #fff;transition:background .4s}
+.th .val{position:absolute;bottom:-11%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;border-radius:10px;padding:1px 7px;font:800 clamp(11px,1.6vw,16px) "Baloo 2";color:#D9352B}
+.hud{position:absolute;left:3%;top:4%;display:flex;gap:8px}
+.hud span{background:rgba(255,255,255,.94);border-radius:14px;padding:5px 12px 3px;font:800 clamp(13px,2vw,20px)/1.1 "Baloo 2";color:var(--c1)}
+.ctrl{display:flex;justify-content:center;gap:12px;margin:14px 0 4px}
+.chartbox{background:var(--c4);border-radius:18px;padding:10px;margin-top:10px}
+canvas#chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;justify-content:center;font:800 15px "Baloo 2";color:var(--muted);margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+/* hide game */
+.hunt{cursor:crosshair}
+.hunt .fox{position:absolute;width:12%;transform:translate(-50%,-100%);cursor:pointer;filter:drop-shadow(0 3px 2px rgba(90,120,140,.25))}
+.hunt .fox.found{animation:foundpop .6s}
+@keyframes foundpop{50%{transform:translate(-50%,-100%) scale(1.3)}}
+.ringmark{position:absolute;width:15%;aspect-ratio:1;border:5px solid #FFD23F;border-radius:50%;transform:translate(-50%,-75%);pointer-events:none;box-shadow:0 0 0 4px rgba(0,0,0,.15)}
+.hint{font:800 20px "Baloo 2";color:var(--c1);margin:0 0 8px}
+.score{display:flex;gap:12px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.score div{background:var(--c4);border-radius:14px;padding:8px 14px;font-size:18px}
+.timer{position:absolute;right:3%;top:4%;background:rgba(255,255,255,.94);border-radius:14px;padding:5px 12px 3px;font:800 clamp(14px,2vw,20px) "Baloo 2";color:var(--c1)}
+.split .box b{color:var(--c1)}
+</style>
+</head>
+<body class="cold">
+<div id="gate"><div class="card"><img src="../shared/img/char_guide.webp" alt="Friendly Science Guide owl"><h2>Arctic Survival Lab</h2><p>Turn your sound on 🔊 and get ready for the cold!</p><button class="btn">Let's start! ▶</button></div></div>
+<div class="wrap">
+<header>
+  <img src="../shared/img/logo.webp" alt="Ajyal Al-Mawaheb School logo">
+  <div class="t">Ajyal Al-Mawaheb School<small>Science · Chapter 4 · Lesson 1 · Hot and Cold Deserts</small></div>
+  <div class="badge">Virtual Lab 2</div><button id="mute" aria-label="Sound on">🔊</button>
+</header>
+<h1>Arctic Survival Lab</h1>
+<p class="sub">How does thick white fur help polar bears and polar foxes?</p>
+<div class="stepper" id="stepper"><span>1 Goal</span><span>2 Predict</span><span>3 Warm test</span><span>4 Hide test</span><span>5 Conclude</span></div>
+
+<section class="panel" data-step="0">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="a_g_welcome"><span class="who">Friendly Science Guide</span>Brrr! The Arctic is a <b>cold desert</b>. Let's find out how <b>thick white fur</b> helps animals live here.</div>
+    <button class="replay" data-replay="a_g_welcome" aria-label="Listen again">🔊</button></div>
+  <div class="grid2">
+    <div class="box"><h3>🎯 Goal</h3>Find out how thick fur keeps an animal warm, and how white fur helps it hide.</div>
+    <div class="box"><h3>🧰 Tools</h3>3 warm water bottles (37 °C) · no fur, thin fur, thick fur · Arctic air (−30 °C) · thermometers</div>
+  </div>
+  <div class="model" data-line="a_g_model">ℹ️ This is a <b>simple model</b>. Three bottles of warm water are our pretend animals. <button class="replay" data-replay="a_g_model" style="width:34px;height:34px;font-size:15px;vertical-align:middle">🔊</button></div>
+  <div class="next"><button class="btn pulse" data-go="1">Start ▶</button></div>
+</section>
+
+<section class="panel" data-step="1">
+  <div class="talk"><img class="char boy" src="../shared/img/char_explorer.webp" alt="Young Science Explorer">
+    <div class="bubble" data-line="a_b_predict"><span class="who">Young Science Explorer</span>It is <b>−30 °C</b>! Which bottle will <b>stay warm</b> the longest?</div>
+    <button class="replay" data-replay="a_b_predict" aria-label="Listen again">🔊</button></div>
+  <div class="choices" id="predict">
+    <div class="choice" data-v="0"><div class="pics"><img src="img/bottle_bare.webp" alt=""></div>No fur</div>
+    <div class="choice" data-v="1"><div class="pics"><img src="img/bottle_thin.webp" alt=""></div>Thin fur</div>
+    <div class="choice" data-v="2"><div class="pics"><img src="img/bottle_thick.webp" alt=""></div>Thick fur</div>
+  </div>
+  <div class="fb" id="predfb"></div>
+  <div class="next"><button class="btn" id="predNext" data-go="2" disabled>Next ▶</button></div>
+</section>
+
+<section class="panel" data-step="2">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="a_g_warm"><span class="who">Friendly Science Guide</span>Press <b>Start</b> and watch the thermometers.</div>
+    <button class="replay" data-replay="a_g_warm" aria-label="Listen again">🔊</button></div>
+  <div class="scene" id="wscene">
+    <div class="frostsky"></div>
+    <div class="bt" style="left:18%"><img id="b0" src="img/bottle_bare.webp" alt="Bottle with no fur"><span class="tag">No fur</span></div>
+    <div class="th" style="left:31%"><div class="tube"><i id="ti0"></i></div><div class="bulb" id="tb0"></div><span class="val" id="v0">37 °C</span></div>
+    <div class="bt" style="left:48%"><img id="b1" src="img/bottle_thin.webp" alt="Bottle with thin fur"><span class="tag">Thin fur</span></div>
+    <div class="th" style="left:61%"><div class="tube"><i id="ti1"></i></div><div class="bulb" id="tb1"></div><span class="val" id="v1">37 °C</span></div>
+    <div class="bt" style="left:78%"><img id="b2" src="img/bottle_thick.webp" alt="Bottle with thick fur"><span class="tag">Thick fur</span></div>
+    <div class="th" style="left:92%"><div class="tube"><i id="ti2"></i></div><div class="bulb" id="tb2"></div><span class="val" id="v2">37 °C</span></div>
+    <div class="hud"><span>❄️ Air: −30 °C</span><span id="clock">0 min</span></div>
+    <canvas class="snowfx" id="snowfx"></canvas>
+  </div>
+  <div class="ctrl"><button class="btn pulse" id="startBtn">▶ Start</button></div>
+  <div class="chartbox"><canvas id="chart" width="900" height="250"></canvas>
+    <div class="legend"><span><i style="background:#8C96A3"></i>No fur</span><span><i style="background:#4D9DB8"></i>Thin fur</span><span><i style="background:#D95D27"></i>Thick fur</span></div></div>
+  <div class="fb" id="warmfb"></div>
+  <div class="next"><button class="btn pulse" id="warmNext" data-go="3" disabled>Next ▶</button></div>
+</section>
+
+<section class="panel" data-step="3">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="a_g_hide"><span class="who">Friendly Science Guide</span>Now find the <b>fox</b> in the snow. Tap it as fast as you can!</div>
+    <button class="replay" data-replay="a_g_hide" aria-label="Listen again">🔊</button></div>
+  <div class="hint" id="roundTitle">Round 1: a fox with brown fur</div>
+  <div class="scene hunt" id="hunt"><canvas class="snowfx" id="snowfx2"></canvas><span class="timer" id="timer">0.0 s</span></div>
+  <div class="score"><div>🟫 Brown fox: <b id="s1">–</b></div><div>⬜ White fox: <b id="s2">–</b></div></div>
+  <div class="fb" id="hidefb"></div>
+  <div class="next"><button class="btn pulse" id="hideNext" data-go="4" disabled>Next ▶</button></div>
+</section>
+
+<section class="panel" data-step="4">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="a_g_conclude"><span class="who">Friendly Science Guide</span><b>Thick</b> fur keeps them warm. <b>White</b> fur helps them hide.</div>
+    <button class="replay" data-replay="a_g_conclude" aria-label="Listen again">🔊</button></div>
+  <div class="grid2 split">
+    <div class="box"><b>🧥 Thick fur → keeps WARM</b><br>Thick fur holds warm air close to the body, like a warm coat. Scientists call this <i>insulation</i>.</div>
+    <div class="box"><b>🤍 White colour → helps HIDE</b><br>White fur looks like snow, so the animal is hard to see. Scientists call this <i>camouflage</i>.</div>
+  </div>
+  <p style="font-size:20px;margin:16px 0 4px">Finish the sentence. Tap a word, then tap a gap.</p>
+  <div class="sentence">Polar bears and polar foxes have thick white fur to keep <span class="slot" data-a="warm">&nbsp;</span> and <span class="slot" data-a="hide">&nbsp;</span>.</div>
+  <div class="chips"><span class="wchip">cool</span><span class="wchip">hide</span><span class="wchip">run</span><span class="wchip">warm</span></div>
+  <div class="fb" id="confb"></div>
+  <div class="award" id="award"><div class="medal"><img src="img/fox_white.webp" alt=""></div><h2>Arctic Survival Expert!</h2>
+    <p style="font-size:20px">Thick fur keeps Arctic animals <b>warm</b>. White fur helps them <b>hide</b> in the snow.</p>
+    <button class="btn ghost" onclick="location.reload()">Play again ↺</button></div>
+  <p class="note">Simple model: real polar bears and seals also have a thick layer of fat under the skin that helps keep them warm.</p>
+</section>
+</div>
+
+<script src="../shared/lab.js"></script>
+<script>
+LAB.lines = {"a_g_welcome": ["owl", "Brrr! Welcome to the Arctic Survival Lab! The Arctic is a cold desert. Let's find out how thick white fur helps animals live here."], "a_g_model": ["owl", "This is a simple model. Three bottles of warm water are our pretend animals."], "a_b_predict": ["boy", "It is minus thirty degrees! Which bottle will stay warm the longest? Make your prediction!"], "a_g_warm": ["owl", "Press Start and watch the thermometers."], "a_b_warmdone": ["boy", "Look! The bottle with thick fur stayed the warmest!"], "a_g_warmfact": ["owl", "Yes! Thick fur keeps animals warm."], "a_g_hide": ["owl", "Now find the fox in the snow. Tap it as fast as you can!"], "a_b_found": ["boy", "Wow! The white fox was so hard to see!"], "a_g_hidefact": ["owl", "That's right! White fur helps animals hide in the snow."], "a_g_conclude": ["owl", "Thick fur keeps them warm. White fur helps them hide."], "a_b_award": ["boy", "Yes! I am an Arctic Survival Expert!"], "c_g_right": ["owl", "That's right! Well done!"], "c_g_try": ["owl", "Not quite. Try again. You can do it!"]};
+/* falling snow */
+function snow(canvas, density) {
+  const x = canvas.getContext('2d'); let F = [], on = true;
+  function size() { const r = canvas.getBoundingClientRect(); canvas.width = r.width * devicePixelRatio; canvas.height = r.height * devicePixelRatio; }
+  size(); addEventListener('resize', size);
+  (function f() {
+    const W = canvas.width, H = canvas.height, d = devicePixelRatio;
+    if (!W) { size(); return requestAnimationFrame(f); }
+    while (F.length < density.n) F.push({ x: Math.random() * W, y: Math.random() * -H, r: (1 + Math.random() * 2.6) * d, v: (.6 + Math.random() * 1.4) * d, w: Math.random() * 6.28 });
+    x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.9)';
+    F.forEach(p => { p.y += p.v * density.speed; p.w += .03; p.x += (Math.sin(p.w) * .6 + density.wind) * d; if (p.y > H) { p.y = -5; p.x = Math.random() * W; } if (p.x > W) p.x = 0; if (p.x < 0) p.x = W; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); });
+    if (on) requestAnimationFrame(f);
+  })();
+  return density;
+}
+const snowA = snow($('#snowfx'), { n: 60, speed: 1, wind: .2 });
+/* predict */
+let pred = null;
+$$('#predict .choice').forEach(c => c.addEventListener('click', () => {
+  pred = +c.dataset.v; sfx('pop'); $$('#predict .choice').forEach(x => x.classList.toggle('sel', x === c));
+  const f = $('#predfb'); f.className = 'fb ok'; f.textContent = "Good! Now let's test it."; $('#predNext').disabled = false; voice('c_g_right');
+}));
+/* cooling model: T = Tair + (T0 - Tair) * e^(-k t)   (illustrative k values per minute) */
+const K = [0.045, 0.016, 0.004], AIR = -30, T0 = 37, COL = ['#8C96A3', '#4D9DB8', '#D95D27'];
+const data = [[T0], [T0], [T0]];
+const cv = $('#chart'), cx = cv.getContext('2d');
+function chart() {
+  const W = cv.width, H = cv.height, p = 44; cx.clearRect(0, 0, W, H); cx.font = '16px Andika'; cx.fillStyle = '#6B6F7B'; cx.strokeStyle = '#D6E6EE'; cx.lineWidth = 1;
+  for (let t = -30; t <= 40; t += 10) { const y = 16 + (40 - t) / 70 * (H - 50); cx.beginPath(); cx.moveTo(p, y); cx.lineTo(W - 10, y); cx.stroke(); cx.fillText(t + '°', 4, y + 5); }
+  cx.fillText('0 min', p, H - 8); cx.fillText('30 min', W - 70, H - 8);
+  data.forEach((d, i) => { cx.strokeStyle = COL[i]; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.beginPath(); d.forEach((v, t) => { const X = p + t / 30 * (W - p - 14), Y = 16 + (40 - v) / 70 * (H - 50); t ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.stroke(); });
+}
+function setT(i, v) {
+  const c = v < 0 ? '#2F7FB0' : (v < 20 ? '#E08A1E' : '#D9352B');
+  $('#v' + i).textContent = Math.round(v) + ' °C'; $('#v' + i).style.color = c;
+  $('#ti' + i).style.height = Math.max(4, (v + 30) / 67 * 100) + '%'; $('#ti' + i).style.background = c; $('#tb' + i).style.background = c;
+  const k = Math.max(0, (37 - v) / 67); $('#b' + i).style.filter = `drop-shadow(0 8px 6px rgba(40,60,80,.25)) saturate(${1 - k * .6}) brightness(${1 + k * .15}) hue-rotate(${k * 15}deg)`;
+}
+chart();
+$('#startBtn').addEventListener('click', () => {
+  $('#startBtn').disabled = true; stopVoice(); $('#wscene').classList.add('cold'); loop('wind', true, .55);
+  snowA.n = 180; snowA.speed = 2.2; snowA.wind = 1.4;
+  let t = 0; const iv = setInterval(() => {
+    t++; for (let i = 0; i < 3; i++) { const v = AIR + (T0 - AIR) * Math.exp(-K[i] * t); data[i].push(v); setT(i, v); }
+    $('#clock').textContent = t + ' min'; chart(); if (t % 5 === 0) sfx('tick', .5);
+    if (t >= 30) {
+      clearInterval(iv); loop('wind', false); snowA.n = 60; snowA.speed = 1; snowA.wind = .2; $('#wscene').classList.remove('cold');
+      const f = $('#warmfb'), ok = pred === 2; f.className = 'fb ' + (ok ? 'ok' : 'no');
+      f.textContent = (ok ? 'You predicted it! ' : 'Look again! ') + 'The bottle with thick fur stayed warm the longest. The bottle with no fur got very cold.';
+      sfx(ok ? 'correct' : 'pop'); voices('a_b_warmdone', 'a_g_warmfact'); $('#warmNext').disabled = false;
+    }
+  }, 230);
+});
+/* hide game with real photos */
+const hunt = $('#hunt'); let round = 0, t0 = 0, times = [], tick;
+const snowB = snow($('#snowfx2'), { n: 70, speed: 1, wind: .3 });
+const SPOTS = [[18, 72], [80, 70], [50, 88], [30, 92], [66, 80], [88, 90], [12, 86]];
+function place(src) {
+  hunt.querySelectorAll('.fox,.ringmark').forEach(e => e.remove());
+  const [x, y] = SPOTS[(Math.random() * SPOTS.length) | 0];
+  const im = document.createElement('img'); im.className = 'fox'; im.src = src; im.alt = 'fox'; im.style.left = x + '%'; im.style.top = y + '%';
+  if (Math.random() < .5) im.style.transform = 'translate(-50%,-100%) scaleX(-1)';
+  im.addEventListener('click', e => { e.stopPropagation(); found(im, x, y); });
+  hunt.insertBefore(im, $('#snowfx2')); t0 = performance.now();
+  clearInterval(tick); tick = setInterval(() => $('#timer').textContent = ((performance.now() - t0) / 1000).toFixed(1) + ' s', 100);
+}
+hunt.addEventListener('click', e => { if (round === 1 || round === 2) sfx('wrong', .25); });
+function found(im, x, y) {
+  if (round !== 1 && round !== 2) return; clearInterval(tick);
+  const sec = +((performance.now() - t0) / 1000).toFixed(1); times.push(sec); sfx('correct'); im.classList.add('found');
+  const r = document.createElement('div'); r.className = 'ringmark'; r.style.left = x + '%'; r.style.top = y + '%'; hunt.appendChild(r);
+  if (round === 1) {
+    $('#s1').textContent = sec + ' s'; round = 2;
+    setTimeout(() => { $('#roundTitle').textContent = 'Round 2: a fox with white fur'; place('img/fox_white.webp'); }, 1300);
+  } else {
+    $('#s2').textContent = sec + ' s'; round = 3; const f = $('#hidefb'); f.className = 'fb ok';
+    f.textContent = times[1] > times[0] ? 'The white fox was harder to find! White fur looks like snow, so it helps the fox hide.' : 'You are a super finder! But most people need more time to find the white fox, because white fur looks like snow.';
+    voices('a_b_found', 'a_g_hidefact'); $('#hideNext').disabled = false;
+  }
+}
+onStep[3] = () => { voice('a_g_hide'); if (!round) { round = 1; place('img/fox_brown.webp'); } };
+/* conclude */
+let pick = null;
+$$('.wchip').forEach(c => c.addEventListener('click', () => { pick = c; sfx('pop', .5); $$('.wchip').forEach(x => x.classList.toggle('pick', x === c)); }));
+$$('.slot').forEach(s => s.addEventListener('click', () => {
+  if (!pick) return; const w = pick.textContent, f = $('#confb');
+  if (w === s.dataset.a) {
+    s.textContent = w; s.style.borderBottomStyle = 'solid'; s.dataset.done = 1; pick.classList.add('used'); pick.classList.remove('pick'); pick = null;
+    f.className = 'fb ok'; f.textContent = 'Correct!'; sfx('correct');
+    if ($$('.slot').every(x => x.dataset.done)) {
+      f.textContent = 'Excellent! Thick white fur keeps them warm and helps them hide.';
+      voices('c_g_right').then(() => { $('#award').style.display = 'block'; sfx('award'); confetti(); voice('a_b_award'); });
+    }
+  } else { f.className = 'fb no'; f.textContent = `"${w}" does not fit here. Try another word.`; sfx('wrong', .5); s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 400); voice('c_g_try'); }
+}));
+onStep[1] = () => voice('a_b_predict');
+onStep[2] = () => voice('a_g_warm');
+onStep[4] = () => voice('a_g_conclude');
+go(0); startGate(() => voices('a_g_welcome', 'a_g_model'));
+</script>
+</body>
+</html>

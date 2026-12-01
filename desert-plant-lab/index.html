@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desert Plant Survival Lab – Hot and Cold Deserts</title>
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+/* explore: real cactus cross-section with hotspots */
+.explore{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+.xs{position:relative;border-radius:22px;overflow:hidden;background:#FDF9EE;aspect-ratio:1448/1086}
+.xs img{width:100%;height:100%;object-fit:cover;display:block}
+.hs{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid #fff;background:var(--c1);color:#fff;font:800 20px/38px "Baloo 2";text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35);animation:ring 1.6s infinite}
+.hs.seen{background:var(--ok);animation:none}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(217,93,39,.7)}100%{box-shadow:0 0 0 18px rgba(217,93,39,0)}}
+.partcard{min-height:200px}
+.partcard h3{font-size:24px;margin:2px 0 8px}
+.partcard p{font-size:20px;line-height:1.45;margin:0}
+.checklist{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.checklist span{border:2px solid var(--c3);border-radius:99px;padding:5px 12px;font:800 15px "Baloo 2";color:var(--muted)}
+.checklist span.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+/* test scene */
+.scene{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#e8c48c url(img/desert_bg.webp) center/cover;user-select:none}
+.scene .sky{position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,70,85,.75),rgba(90,95,105,.35) 55%,rgba(0,0,0,0));opacity:0;transition:opacity 1.2s}
+.scene.raining .sky{opacity:1}
+.scene .sun{position:absolute;right:4%;top:2%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,250,215,.95),rgba(255,214,120,.45) 35%,rgba(255,200,80,0) 70%);mix-blend-mode:screen;opacity:.55;transition:opacity .8s,transform .8s}
+.scene.sunny .sun{opacity:1;transform:scale(1.35)}
+.scene.raining .sun{opacity:0}
+.scene .heat{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,170,60,0),rgba(255,150,40,.22));opacity:0;transition:opacity .6s}
+.scene.sunny .heat{opacity:1}
+.cloud{position:absolute;top:-6%;width:60%;height:34%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,rgba(95,100,110,.95),rgba(120,125,135,.85) 45%,rgba(140,145,155,0) 70%);filter:blur(6px);opacity:0;transition:opacity 1s,transform 3s}
+.cloud.c1{left:-8%;transform:translateX(-20%)}.cloud.c2{right:-8%;transform:translateX(20%)}.cloud.c3{left:22%;top:-12%;width:56%}
+.scene.raining .cloud{opacity:1;transform:none}
+canvas.rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.plant{position:absolute;bottom:6%;width:25%;height:52%;transform:translateX(-50%)}
+.plant .shadow{position:absolute;left:12%;right:12%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(ellipse,rgba(60,35,10,.45),rgba(60,35,10,0) 70%)}
+.plant img{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:100%;max-height:100%;transition:opacity 1s,transform 1s;transform-origin:50% 100%}
+.plant .lbl{position:absolute;left:50%;top:-14%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 12px 2px;font:800 clamp(12px,1.7vw,17px) "Baloo 2";color:var(--c5)}
+.tank{position:absolute;bottom:6%;width:5.5%;height:40%;border-radius:12px;background:rgba(255,255,255,.55);border:3px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(0,0,0,.25);overflow:hidden;backdrop-filter:blur(2px)}
+.tank i{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(180deg,#7FD0FF,#2C86D1);transition:height .9s cubic-bezier(.3,1.4,.5,1)}
+.tank i::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;background:#A8E0FF;opacity:.9}
+.tank b{position:absolute;left:0;right:0;top:4px;text-align:center;font:800 clamp(11px,1.5vw,15px) "Baloo 2";color:var(--navy);z-index:2}
+.dayflag{position:absolute;left:3%;top:4%;background:rgba(255,255,255,.94);border-radius:16px;padding:6px 16px 4px;font:800 clamp(18px,2.8vw,30px)/1 "Baloo 2";color:var(--c5)}
+.dayflag small{display:block;font:700 clamp(10px,1.2vw,13px) "Baloo 2";color:var(--muted);letter-spacing:.05em}
+.ctrl{display:flex;justify-content:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.log{font-size:19px;color:var(--c5);min-height:28px;text-align:center;font-weight:700}
+/* results */
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res .card{background:var(--c4);border-radius:20px;padding:12px;text-align:center}
+.res .card img{height:150px;object-fit:contain}
+.res .card h3{margin:4px 0;font-size:22px;color:var(--c5)}
+.res .row{display:flex;justify-content:space-between;font-size:18px;padding:4px 10px;border-top:1px dashed var(--c3)}
+@media (max-width:720px){.explore,.res{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="hot">
+<div id="gate"><div class="card"><img src="../shared/img/char_guide.webp" alt="Friendly Science Guide owl"><h2>Desert Plant Survival Lab</h2><p>Turn your sound on 🔊 and get ready to explore!</p><button class="btn">Let's start! ▶</button></div></div>
+<div class="wrap">
+<header>
+  <img src="../shared/img/logo.webp" alt="Ajyal Al-Mawaheb School logo">
+  <div class="t">Ajyal Al-Mawaheb School<small>Science · Chapter 4 · Lesson 1 · Hot and Cold Deserts</small></div>
+  <div class="badge">Virtual Lab 1</div><button id="mute" aria-label="Sound on">🔊</button>
+</header>
+<h1>Desert Plant Survival Lab</h1>
+<p class="sub">How can a cactus live in the hot, dry desert?</p>
+<div class="stepper" id="stepper"><span>1 Goal</span><span>2 Predict</span><span>3 Explore</span><span>4 Test</span><span>5 Observe</span><span>6 Conclude</span></div>
+
+<!-- 1 GOAL -->
+<section class="panel" data-step="0">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="d_g_welcome"><span class="who">Friendly Science Guide</span>Hello, explorer! A hot desert gets <b>very little rain</b>. Let's find out how a <b>cactus</b> stays alive!</div>
+    <button class="replay" data-replay="d_g_welcome" aria-label="Listen again">🔊</button></div>
+  <div class="talk"><img class="char boy" src="../shared/img/char_explorer.webp" alt="Young Science Explorer">
+    <div class="bubble" data-line="d_b_excited"><span class="who">Young Science Explorer</span>Wow! I want to be a desert scientist! Let's go!</div>
+    <button class="replay" data-replay="d_b_excited" aria-label="Listen again">🔊</button></div>
+  <div class="grid2">
+    <div class="box"><h3>🎯 Goal</h3>Find out how a desert plant keeps water.</div>
+    <div class="box"><h3>🧰 Tools</h3>a cactus · a leafy plant · rain · sunny days · water meters</div>
+  </div>
+  <div class="next"><button class="btn pulse" data-go="1">Start ▶</button></div>
+</section>
+
+<!-- 2 PREDICT -->
+<section class="panel" data-step="1">
+  <div class="talk"><img class="char boy" src="../shared/img/char_explorer.webp" alt="Young Science Explorer">
+    <div class="bubble" data-line="d_b_predict"><span class="who">Young Science Explorer</span>It rains <b>one time</b>. Then there are <b>10 sunny days</b> with no rain. Which plant will still have water?</div>
+    <button class="replay" data-replay="d_b_predict" aria-label="Listen again">🔊</button></div>
+  <div class="choices" id="predict">
+    <div class="choice" data-v="cactus"><div class="pics"><img src="img/cactus_ok.webp" alt=""></div>The cactus</div>
+    <div class="choice" data-v="leafy"><div class="pics"><img src="img/leafy_ok.webp" alt=""></div>The leafy plant</div>
+    <div class="choice" data-v="both"><div class="pics"><img src="img/cactus_ok.webp" alt="" style="height:78%"><img src="img/leafy_ok.webp" alt="" style="height:78%"></div>Both plants</div>
+  </div>
+  <div class="fb" id="predfb"></div>
+  <div class="next"><button class="btn" id="predNext" data-go="2" disabled>Next ▶</button></div>
+</section>
+
+<!-- 3 EXPLORE -->
+<section class="panel" data-step="2">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="d_g_explore"><span class="who">Friendly Science Guide</span>Tap each <b>number</b> on the cactus to learn its job.</div>
+    <button class="replay" data-replay="d_g_explore" aria-label="Listen again">🔊</button></div>
+  <div class="explore">
+    <div class="xs"><img src="img/cactus_section.webp" alt="A cactus cut open to show stored water and wide roots">
+      <span class="hs" data-part="stem" style="left:47%;top:36%">1</span>
+      <span class="hs" data-part="spines" style="left:26.5%;top:25%">2</span>
+      <span class="hs" data-part="skin" style="left:58.5%;top:52%">3</span>
+      <span class="hs" data-part="roots" style="left:74%;top:86%">4</span>
+    </div>
+    <div>
+      <div class="box partcard" id="partcard"><h3>Tap a number 👆</h3><p>Each part of the cactus has a special job.</p></div>
+      <div class="checklist" id="checklist"><span data-c="stem">1 Thick stem</span><span data-c="spines">2 Spines</span><span data-c="skin">3 Waxy skin</span><span data-c="roots">4 Wide roots</span></div>
+    </div>
+  </div>
+  <div class="next"><button class="btn pulse" id="expNext" data-go="3" disabled>Next ▶</button></div>
+</section>
+
+<!-- 4 TEST -->
+<section class="panel" data-step="3">
+  <div class="talk"><img class="char boy" src="../shared/img/char_explorer.webp" alt="Young Science Explorer">
+    <div class="bubble" data-line="d_b_test"><span class="who">Young Science Explorer</span>Test time! Press the <b>Rain</b> button and watch!</div>
+    <button class="replay" data-replay="d_b_test" aria-label="Listen again">🔊</button></div>
+  <div class="scene" id="scene">
+    <div class="sun"></div><div class="heat"></div><div class="sky"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="plant" style="left:30%"><div class="shadow"></div><img id="cacOk" src="img/cactus_ok.webp" alt="Cactus"><img id="cacDry" src="img/cactus_dry.webp" alt="" style="opacity:0"><span class="lbl">Cactus</span></div>
+    <div class="tank" style="left:44%"><b id="t1">20</b><i id="m1"></i></div>
+    <div class="plant" style="left:68%"><div class="shadow"></div><img id="leafOk" src="img/leafy_ok.webp" alt="Leafy plant"><img id="leafDry" src="img/leafy_dry.webp" alt="" style="opacity:0"><span class="lbl">Leafy plant</span></div>
+    <div class="tank" style="left:82%"><b id="t2">20</b><i id="m2"></i></div>
+    <div class="dayflag" id="dayflag"><small>DAY</small>0</div>
+    <canvas class="rain" id="rain"></canvas>
+  </div>
+  <div class="ctrl"><button class="btn pulse" id="rainBtn">🌧 Rain</button><button class="btn ghost" id="dayBtn" disabled>☀️ Next day</button><button class="btn ghost" id="fastBtn" disabled>⏩ Play to day 10</button></div>
+  <div class="log" id="log">The plants are thirsty. Press Rain!</div>
+  <div class="next"><button class="btn pulse" id="testNext" data-go="4" disabled>See results ▶</button></div>
+</section>
+
+<!-- 5 OBSERVE -->
+<section class="panel" data-step="4">
+  <div class="talk"><img class="char owl" src="../shared/img/char_guide.webp" alt="Friendly Science Guide">
+    <div class="bubble" data-line="d_g_observe"><span class="who">Friendly Science Guide</span>Look at your results. Was your prediction right?</div>
+    <button class="replay" data-replay="d_g_observe" aria-label="Listen again">🔊</button></div>
+  <div class="res">
+    <div class="card"><img src="img/cactus_dry.webp" alt="Cactus on day 10"><h3>Cactus</h3><div class="row"><span>After rain</span><b id="o1a">–</b></div><div class="row"><span>Day 10</span><b id="o1b">–</b></div></div>
+    <div class="card"><img src="img/leafy_dry.webp" alt="Leafy plant on day 10"><h3>Leafy plant</h3><div class="row"><span>After rain</span><b id="o2a">–</b></div><div class="row"><span>Day 10</span><b id="o2b">–</b></div></div>
+  </div>
+  <div class="fb" id="obsfb"></div>
+  <div class="next"><button class="btn pulse" data-go="5">Next ▶</button></div>
+</section>
+
+<!-- 6 CONCLUDE -->
+<section class="panel" data-step="5">
+  <div class="talk"><img class="char boy" src="../shared/img/char_explorer.webp" alt="Young Science Explorer">
+    <div class="bubble" data-line="d_b_conclude"><span class="who">Young Science Explorer</span>Let's finish the sentence! Tap a word, then tap a gap.</div>
+    <button class="replay" data-replay="d_b_conclude" aria-label="Listen again">🔊</button></div>
+  <div class="sentence">Desert plants can <span class="slot" data-a="store">&nbsp;</span> water in their <span class="slot" data-a="stems">&nbsp;</span> and <span class="slot" data-a="leaves">&nbsp;</span>.</div>
+  <div class="chips"><span class="wchip">leaves</span><span class="wchip">roots</span><span class="wchip">store</span><span class="wchip">stems</span><span class="wchip">lose</span></div>
+  <div class="fb" id="confb"></div>
+  <div class="award" id="award">
+    <div class="medal"><img src="img/cactus_ok.webp" alt=""></div><h2>Desert Plant Expert!</h2>
+    <p style="font-size:20px">A cactus <b>stores water</b> in its thick stem. Its wide roots catch rain fast, and its spines and waxy skin help keep the water in.</p>
+    <button class="btn ghost" onclick="location.reload()">Play again ↺</button>
+  </div>
+  <p class="note">This lab is a simple model. Real plants use water a little differently every day.</p>
+</section>
+</div>
+
+<script src="../shared/lab.js"></script>
+<script>
+LAB.lines = {"d_g_welcome": ["owl", "Hello, explorer! Welcome to the Desert Plant Survival Lab! A hot desert gets very little rain. Let's find out how a cactus stays alive!"], "d_b_excited": ["boy", "Wow! I want to be a desert scientist! Let's go!"], "d_b_predict": ["boy", "It rains one time. Then there are ten sunny days with no rain. Which plant will still have water? Make your prediction!"], "d_g_predicted": ["owl", "Great thinking! Scientists always predict first. Now let's explore!"], "d_g_explore": ["owl", "Tap each number on the cactus to learn its job."], "d_p_roots": ["owl", "The roots are long and spread out near the top of the sand. When it rains, they soak up water very fast."], "d_p_stem": ["owl", "The thick green stem stores water, like a water bottle."], "d_p_spines": ["owl", "Spines are the cactus's leaves. They are thin, so the cactus loses less water. They also protect it."], "d_p_skin": ["owl", "A waxy skin covers the stem. It keeps the water inside."], "d_b_test": ["boy", "Test time! Press the Rain button and watch!"], "d_g_rained": ["owl", "Splash! Both plants drank rain water. The cactus can store much more! Now press Next day."], "d_b_day10": ["boy", "Day ten! Look! The cactus still has water, but the leafy plant is dry!"], "d_g_observe": ["owl", "Look at your results. Was your prediction right?"], "d_b_conclude": ["boy", "Let's finish the sentence! Tap a word, then tap a gap."], "d_g_done": ["owl", "Excellent! Desert plants can store water in their stems and leaves."], "d_b_award": ["boy", "Hooray! I am a Desert Plant Expert!"], "c_g_right": ["owl", "That's right! Well done!"], "c_g_try": ["owl", "Not quite. Try again. You can do it!"]};
+/* predict */
+let pred = null;
+$$('#predict .choice').forEach(c => c.addEventListener('click', () => {
+  pred = c.dataset.v; sfx('pop'); $$('#predict .choice').forEach(x => x.classList.toggle('sel', x === c));
+  const f = $('#predfb'); f.className = 'fb ok'; f.textContent = "Great thinking! Scientists always predict first. Now let's explore!";
+  $('#predNext').disabled = false; voice('d_g_predicted');
+}));
+/* explore */
+const PARTS = { stem: ['1 Thick stem', 'd_p_stem'], spines: ['2 Spines', 'd_p_spines'], skin: ['3 Waxy skin', 'd_p_skin'], roots: ['4 Wide roots', 'd_p_roots'] };
+const seen = new Set();
+$$('.hs').forEach(h => h.addEventListener('click', () => {
+  const k = h.dataset.part; seen.add(k); h.classList.add('seen'); sfx('pop');
+  $('#partcard').innerHTML = `<h3>${PARTS[k][0]}</h3><p>${LAB.lines[PARTS[k][1]][1]}</p>`;
+  voice(PARTS[k][1]); $(`#checklist [data-c="${k}"]`).classList.add('ok');
+  if (seen.size === 4) { $('#expNext').disabled = false; sfx('correct'); }
+}));
+/* realistic rain on canvas */
+const cv = $('#rain'), cx = cv.getContext('2d'); let drops = [], splashes = [], raining = false;
+function sizeCanvas() { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; }
+function rainFrame() {
+  const W = cv.width, H = cv.height, d = devicePixelRatio;
+  cx.clearRect(0, 0, W, H);
+  if (raining) for (let i = 0; i < 9; i++) drops.push({ x: Math.random() * W * 1.1, y: -20 * d, v: (14 + Math.random() * 10) * d, l: (18 + Math.random() * 26) * d, a: .25 + Math.random() * .45, g: H * (.82 + Math.random() * .14) });
+  cx.lineCap = 'round';
+  drops = drops.filter(p => {
+    p.y += p.v; p.x -= p.v * .12;
+    const grd = cx.createLinearGradient(p.x, p.y - p.l, p.x, p.y); grd.addColorStop(0, 'rgba(210,230,255,0)'); grd.addColorStop(1, `rgba(220,238,255,${p.a})`);
+    cx.strokeStyle = grd; cx.lineWidth = 1.6 * d; cx.beginPath(); cx.moveTo(p.x + p.l * .12, p.y - p.l); cx.lineTo(p.x, p.y); cx.stroke();
+    if (p.y >= p.g) { splashes.push({ x: p.x, y: p.g, r: 1, a: .7 }); return false; } return true;
+  });
+  splashes = splashes.filter(s => { s.r += 1.3 * d; s.a -= .05; cx.strokeStyle = `rgba(225,240,255,${s.a})`; cx.lineWidth = 1.2 * d; cx.beginPath(); cx.ellipse(s.x, s.y, s.r * 1.6, s.r * .45, 0, 0, 6.283); cx.stroke(); return s.a > 0; });
+  if (raining || drops.length || splashes.length) requestAnimationFrame(rainFrame);
+}
+/* simulation – simple model: cactus keeps 96% of its water each day, leafy plant keeps 70% */
+let day = 0, rained = false, w1 = 20, w2 = 20, after1 = 0, after2 = 0;
+function draw() {
+  $('#m1').style.height = w1 + '%'; $('#m2').style.height = w2 + '%';
+  $('#t1').textContent = Math.round(w1); $('#t2').textContent = Math.round(w2);
+  $('#dayflag').innerHTML = '<small>DAY</small>' + day;
+  const k1 = Math.max(0, Math.min(1, (100 - w1) / 40)); $('#cacOk').style.opacity = 1 - k1 * .8; $('#cacDry').style.opacity = k1 * .8;
+  $('#cacOk').style.transform = `scaleX(${.94 + w1 / 100 * .08})`;
+  const k2 = Math.max(0, Math.min(1, (40 - w2) / 30)); $('#leafOk').style.opacity = 1 - k2; $('#leafDry').style.opacity = k2;
+}
+$('#rainBtn').addEventListener('click', () => {
+  if (rained) return; rained = true; $('#rainBtn').disabled = true; stopVoice();
+  const sc = $('#scene'); sc.classList.add('raining'); sizeCanvas(); raining = true; rainFrame();
+  loop('rain', true, .8); setTimeout(() => sfx('splash', .6), 900);
+  $('#log').textContent = 'It is raining! 🌧';
+  let t = 0; const fill = setInterval(() => { t++; w1 = Math.min(100, 20 + t * 8); w2 = Math.min(40, 20 + t * 2); draw(); if (t >= 10) clearInterval(fill); }, 420);
+  setTimeout(() => {
+    raining = false; sc.classList.remove('raining'); loop('rain', false);
+    w1 = 100; w2 = 40; after1 = w1; after2 = w2; draw();
+    $('#log').textContent = 'Both plants drank rain water. The cactus stored much more!';
+    $('#dayBtn').disabled = false; $('#fastBtn').disabled = false; $('#dayBtn').classList.add('pulse');
+    voice('d_g_rained');
+  }, 4800);
+});
+function nextDay() {
+  if (day >= 10) return; day++; w1 *= .96; w2 *= .70; draw(); sfx('tick', .6);
+  const sc = $('#scene'); sc.classList.add('sunny'); setTimeout(() => sc.classList.remove('sunny'), 700);
+  $('#log').textContent = day < 10 ? `Day ${day}: hot and sunny. No rain. ☀️` : 'Day 10! Look at the water meters!';
+  if (day === 10) finish();
+}
+$('#dayBtn').addEventListener('click', () => { stopVoice(); nextDay(); });
+$('#fastBtn').addEventListener('click', () => { stopVoice(); $('#fastBtn').disabled = $('#dayBtn').disabled = true; const it = setInterval(() => { nextDay(); if (day >= 10) clearInterval(it); }, 650); });
+function finish() {
+  $('#dayBtn').disabled = $('#fastBtn').disabled = true; $('#dayBtn').classList.remove('pulse'); $('#testNext').disabled = false;
+  $('#o1a').textContent = Math.round(after1) + ' 💧'; $('#o2a').textContent = Math.round(after2) + ' 💧';
+  $('#o1b').textContent = Math.round(w1) + ' 💧'; $('#o2b').textContent = Math.round(w2) + ' 🥀';
+  const ok = pred === 'cactus', f = $('#obsfb'); f.className = 'fb ' + (ok ? 'ok' : 'no');
+  f.textContent = ok ? 'Your prediction was right! The cactus still has lots of water on day 10.' : 'Good try! The results show that the cactus still has much more water on day 10. Scientists change their ideas when they see new results.';
+  setTimeout(() => voice('d_b_day10'), 500);
+}
+draw();
+/* conclude */
+let pick = null;
+$$('.wchip').forEach(c => c.addEventListener('click', () => { pick = c; sfx('pop', .5); $$('.wchip').forEach(x => x.classList.toggle('pick', x === c)); }));
+$$('.slot').forEach(s => s.addEventListener('click', () => {
+  if (!pick) return; const w = pick.textContent, f = $('#confb');
+  if (w === s.dataset.a) {
+    s.textContent = w; s.style.borderBottomStyle = 'solid'; s.dataset.done = 1; pick.classList.add('used'); pick.classList.remove('pick'); pick = null;
+    f.className = 'fb ok'; f.textContent = 'Correct!'; sfx('correct');
+    if ($$('.slot').every(x => x.dataset.done)) {
+      f.textContent = 'Excellent! Desert plants can store water in their stems and leaves.';
+      voices('d_g_done').then(() => { $('#award').style.display = 'block'; sfx('award'); confetti(); voice('d_b_award'); });
+    }
+  } else { f.className = 'fb no'; f.textContent = `"${w}" does not fit here. Try another word.`; sfx('wrong', .5); s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 400); voice('c_g_try'); }
+}));
+/* step voices */
+onStep[1] = () => voice('d_b_predict');
+onStep[2] = () => voice('d_g_explore');
+onStep[3] = () => voice('d_b_test');
+onStep[4] = () => voice('d_g_observe');
+onStep[5] = () => voice('d_b_conclude');
+go(0); startGate(() => voices('d_g_welcome', 'd_b_excited'));
+</script>
+</body>
+</html>
