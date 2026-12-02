@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is the Arctic like? – Hot and Cold Deserts</title>
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+body{display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:28px;box-shadow:0 10px 30px rgba(40,30,20,.14);padding:26px 28px;max-width:560px;width:92%;text-align:center}
+.card header{justify-content:center}
+.card img.owl{height:130px;margin-top:10px}
+h1{font-size:34px;margin:8px 0 6px}
+.sub{font-size:20px}
+.play{width:96px;height:96px;border-radius:50%;border:0;background:var(--c1);color:#fff;font-size:42px;cursor:pointer;box-shadow:0 5px 0 var(--sh);margin:10px 0 14px}
+.play.on{animation:bpulse 1.4s infinite}
+audio{width:100%}
+.k{font:800 13px "Baloo 2";letter-spacing:.12em;text-transform:uppercase;color:var(--c1)}
+</style></head>
+<body class="cold"><div class="card">
+<header><img src="../shared/img/logo.webp" alt="Ajyal Al-Mawaheb School logo"><div class="t">Ajyal Al-Mawaheb School<small>Science · Chapter 4 · Lesson 1</small></div></header>
+<img class="owl" src="../shared/img/char_guide.webp" alt="">
+<div class="k">Listen</div><h1>What is the Arctic like?</h1><p class="sub">The Arctic is a cold desert near the North Pole.</p>
+<button class="play" id="p" aria-label="Play">▶</button>
+<audio id="a" src="audio/qr5.mp3" controls preload="auto"></audio>
+</div>
+<script>
+const a=document.getElementById('a'),p=document.getElementById('p');
+const sync=()=>{p.textContent=a.paused?'▶':'❚❚';p.classList.toggle('on',!a.paused)};
+a.addEventListener('play',sync);a.addEventListener('pause',sync);a.addEventListener('ended',sync);
+p.addEventListener('click',()=>a.paused?a.play():a.pause());
+a.play().catch(()=>{});
+</script></body></html>
