@@ -99,6 +99,14 @@ P.append(page(47, f'''<div class="eyebrow" style="margin-top:5mm"><i data-icon="
     <div class="bubble left alex" style="flex:1"><span class="who">{ALEX} · Remember your prediction?</span>No! A woodland forest gets enough rain. A rain forest gets rain almost every day.</div></div>
   <div style="margin-top:4mm">{complete(['A {b} forest is a habitat where it rains almost every day.', 'Trees in the rain forest grow {b} and have {b} leaves.'])}</div>''', 'cold'))
 
+def th(names): return '<div class="thumbs">' + ''.join(f'<img src="{IMG}{n}.jpg" alt="">' for n in names) + '</div>'
+cmp = f'''<div class="cmp2">
+  <div></div><div class="h hot"><i data-icon="trees"></i>Woodland forest</div><div class="h cold"><i data-icon="cloud-rain"></i>Rain forest</div>
+  <div class="k"><i data-icon="tree"></i>Trees</div><div class="v both"><i data-icon="trees" style="stroke:#3E7D2A"></i>Many trees</div>
+  <div class="k"><i data-icon="cloud-rain"></i>Rain</div><div class="v hot"><i data-icon="droplet"></i>Enough rain</div><div class="v cold"><i data-icon="cloud-rain"></i>Almost every day</div>
+  <div class="k"><i data-icon="leaf"></i>Leaves</div><div class="v hot"><i data-icon="leaf"></i>Fall in autumn</div><div class="v cold"><i data-icon="leaf-2"></i>Tall trees, large leaves</div>
+  <div class="k"><i data-icon="paw"></i>Animals</div><div class="v hot">{th(['owl', 'woodpecker', 'squirrel', 'deer'])}</div><div class="v cold">{th(['parrot', 'bat', 'tiger', 'anteater'])}</div>
+</div>'''
 # ------------------------------------------------------------ 48 rain forest animals
 def zone(t, icon, items):
     cards = ''.join(f'<div class="acard"><div class="pic"><img src="{IMG}{f}" alt="{n}"></div><div class="nm">{n}</div></div>' for n, f in items)
@@ -111,36 +119,22 @@ P.append(page(48, f'''<div class="eyebrow" style="margin-top:4mm"><i data-icon="
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm">
     {zone('In the treetops', 'trees', [('Parrot', 'parrot.jpg'), ('Bat', 'bat.jpg')])}
     {zone('On the ground', 'paw', [('Tiger', 'tiger.jpg'), ('Anteater', 'anteater.jpg')])}</div>
-  <div style="margin-top:5mm">{choose([('Bats and colorful birds live in the {b}.', 'treetops', 'ground'), ('Tigers live on the {b}.', 'treetops', 'ground')])}</div>''', 'cold'))
+  <div class="sec" style="margin-top:3mm"><span class="ib" style="background:var(--school-navy)"><i data-icon="arrows-exchange"></i></span><h2>Woodland forest or rain forest?</h2></div>
+  {cmp}
+  <div class="ch2" style="margin-top:3mm">{choose([('Bats live in the {b}.', 'treetops', 'ground'), ('Tigers live on the {b}.', 'treetops', 'ground')])}</div>''', 'cold'))
 
 # ------------------------------------------------------------ 49 comparison + Saudi forests
-def th(names): return '<div class="thumbs">' + ''.join(f'<img src="{IMG}{n}.jpg" alt="">' for n in names) + '</div>'
-cmp = f'''<div class="cmp2">
-  <div></div><div class="h hot"><i data-icon="trees"></i>Woodland forest</div><div class="h cold"><i data-icon="cloud-rain"></i>Rain forest</div>
-  <div class="k"><i data-icon="tree"></i>Trees</div><div class="v both"><i data-icon="trees" style="stroke:#3E7D2A"></i>Many trees</div>
-  <div class="k"><i data-icon="cloud-rain"></i>Rain</div><div class="v hot"><i data-icon="droplet"></i>Enough rain</div><div class="v cold"><i data-icon="cloud-rain"></i>Almost every day</div>
-  <div class="k"><i data-icon="leaf"></i>Leaves</div><div class="v hot"><i data-icon="leaf"></i>Fall in autumn</div><div class="v cold"><i data-icon="leaf-2"></i>Tall trees, large leaves</div>
-  <div class="k"><i data-icon="paw"></i>Animals</div><div class="v hot">{th(['owl', 'woodpecker', 'squirrel', 'deer'])}</div><div class="v cold">{th(['parrot', 'bat', 'tiger', 'anteater'])}</div>
-</div>'''
-P.append(page(49, f'''<div class="sec" style="margin-top:5mm"><span class="ib" style="background:var(--school-navy)"><i data-icon="arrows-exchange"></i></span><h2>Woodland forest or rain forest?</h2></div>
-  {cmp}
-  <div class="sec" style="margin-top:6mm"><span class="ib" style="background:#9A3FB5"><i data-icon="message-circle"></i></span><h2>Think, talk and write</h2></div>
-  <div class="talk" style="margin-bottom:3mm"><img class="char" src="{IMG}char_guide.png" alt="{OWL}" style="height:24mm">
-    <div class="bubble left owl" style="flex:1"><span class="who">{OWL}</span>Look at the table. Talk with a friend, then write your answer.</div></div>
-  <div class="ex"><div class="ex-body">
-    <div class="qi"><span class="n">1</span><div class="stem"><b>Compare.</b> How are forests alike? How are they different?<div class="writeline"></div><div class="writeline"></div></div></div>
-    <div class="qi"><span class="n">2</span><div class="stem">Name two animals that live in the woodland forest.<div class="writeline"></div></div></div>
-    <div class="qi"><span class="n">3</span><div class="stem">How do living things live in the forest?<div class="writeline"></div></div></div>
-  </div></div>'''))
+
+
 
 # ------------------------------------------------------------ 50 worksheet
-lw = ''.join(f'<div class="cell"><div class="pic"><img src="{IMG}{f}" alt="picture {i}"></div><div class="ln"></div></div>' for i, f in enumerate(['desert.jpg', 'forest.jpg', 'rainforest.jpg', 'arctic.jpg'], 1))
+lw = ''.join(f'<div class="cell"><div class="pic"><img src="{IMG}{f}" alt="picture {i}"></div><div class="ln"></div></div>' for i, f in enumerate(['forest.jpg', 'rainforest.jpg'], 1))
 AB = [('deer', 'deer.jpg'), ('tiger', 'tiger.jpg'), ('squirrel', 'squirrel.jpg'), ('parrot', 'parrot.jpg'), ('owl', 'owl.jpg'), ('anteater', 'anteater.jpg')]
 abank = ''.join(f'<div class="an"><img src="{IMG}{f}" alt="{n}"><span>{n}</span></div>' for n, f in AB)
 cols = ''.join(f'<div class="col"><b style="background:{bg}"><img src="{IMG}{im}" alt="{t}">{t}</b>' + '<div class="l"></div>' * 3 + '<div style="height:3mm"></div></div>' for t, im, bg in [('Woodland forest', 'forest.jpg', 'var(--hot-1)'), ('Rain forest', 'rainforest.jpg', 'var(--cold-1)')])
-P.append(page(50, f'''<div class="wsb"><span class="ib" style="background:rgba(255,255,255,.22);width:12mm;height:12mm"><i data-icon="clipboard-check"></i></span>
+P.append(page(49, f'''<div class="wsb"><span class="ib" style="background:rgba(255,255,255,.22);width:12mm;height:12mm"><i data-icon="clipboard-check"></i></span>
     <div><div class="k">{CH}</div><div class="t">{LT} – Worksheet</div></div></div>
-  <div style="margin-top:4mm">{exhead(1, '', 'Look at the pictures and write the correct word.')}<div class="ex-body"><div class="bank"><span>Rain forest</span><span>Hot desert</span><span>Arctic</span><span>Woodland forest</span></div><div class="lw2 l4">{lw}</div></div></div></div>
+  <div style="margin-top:4mm">{exhead(1, '', 'Look at the pictures and write the correct word.')}<div class="ex-body"><div class="bank"><span>Rain forest</span><span>Woodland forest</span></div><div class="lw2">{lw}</div></div></div></div>
   <div class="cold" style="margin-top:4mm">{exhead(2, '', 'Sort the animals: woodland forest or rain forest?')}<div class="ex-body"><div class="abank">{abank}</div><div class="sort">{cols}</div></div></div></div>
 '''))
 
@@ -162,7 +156,7 @@ PAGE_CSS = (R/'build.py').read_text().split("PAGE_CSS = '''")[1].split("'''")[0]
 .zone .zh{display:flex;align-items:center;justify-content:center;gap:2mm;font:800 15pt/1 var(--display);color:#fff;background:var(--c1);border-radius:99px;padding:2.4mm 3mm;margin-bottom:2.5mm}
 .zone .zh svg{width:5mm;height:5mm;stroke:#fff}
 .zone .zg{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
-.zone .acard .pic{height:auto;aspect-ratio:1/1}
+
 .ex .writeline{height:9mm;border-bottom:1.6px solid #C9C4BA;margin-top:1mm}
 .w4{grid-template-columns:1fr 1fr}.w4 span{font-size:17pt;height:12mm;line-height:12mm}.w4 span:nth-child(3){border-left:0}.w4 span:nth-child(n+3){border-top:1.2px solid var(--c3)}
 .wp .pic{height:30mm}
@@ -171,6 +165,10 @@ PAGE_CSS = (R/'build.py').read_text().split("PAGE_CSS = '''")[1].split("'''")[0]
 .hcard .nm{font:800 18pt/1 var(--display);color:var(--c5);margin-bottom:1.5mm}
 .hcard p{margin:0;font-size:13pt;line-height:1.3}
 .cmp2 .thumbs img{border-radius:2.5mm}
+.page .cmp2{gap:1.5mm}.page .cmp2 .v{min-height:10mm;padding:1.5mm 3mm}.page .cmp2 .k{padding:1.5mm 2.5mm}.page .cmp2 .h{padding:2.2mm}.page .cmp2 .thumbs img{width:11.5mm;height:11.5mm}
+.ch2 .ex-body{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.zone .acard .pic{width:31mm;height:31mm;margin:0 auto}.zone .acard .nm{padding:1.8mm 1mm 2mm}.zone .zh{padding:2mm 3mm;margin-bottom:2mm}
+.zone .acard{background:#fff}
 .lw2.l4{grid-template-columns:repeat(4,1fr);gap:4mm;padding:0}
 .lw2.l4 .pic{height:34mm}
 .lw2.l4 .ln{height:11mm}
