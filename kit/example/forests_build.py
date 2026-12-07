@@ -79,13 +79,13 @@ AN = [('Owl', 'owl.jpg', 'The owl has <b>big eyes</b>. It hunts at <b>night</b>.
       ('Woodpecker', 'woodpecker.jpg', 'The woodpecker has a <b>long, sharp beak</b>. It pecks trees to find <b>insects</b> to eat.'),
       ('Squirrel', 'squirrel.jpg', 'The squirrel has <b>large cheeks</b>. They help it carry many <b>nuts</b>.'),
       ('Deer', 'deer.jpg', 'The deer\'s <b>spotted skin</b> helps it <b>hide</b> in the forest.')]
-an = ''.join(f'<div class="animal"><div class="pic" style="height:49mm"><img src="{IMG}{f}" alt="{n}"></div><div class="body"><div class="nm">{n}</div><p class="say">{s}</p></div></div>' for n, f, s in AN)
+an = ''.join(f'<div class="hcard"><img src="{IMG}{f}" alt="{n}"><div><div class="nm">{n}</div><p>{t}</p></div></div>' for n, f, t in AN)
 P.append(page(46, f'''<div class="eyebrow" style="margin-top:4mm"><i data-icon="paw"></i>Forest animals</div>
   <h1 class="title" style="font-size:26pt;margin:1mm 0 1.5mm">How do animals live in the forest?</h1>
   <div style="display:grid;grid-template-columns:1fr 62mm;gap:4mm">
     <div class="fact" style="align-items:center"><span class="ib"><i data-icon="paw"></i></span><p style="font-size:15pt"><b>Deer</b>, <b>bears</b>, <b>foxes</b>, birds, insects and worms live in the woodland forest.</p></div>
     {listen(4, 'Life in the woodland forest')}</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm">{an}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:5mm">{an}</div>
   <div class="qline"><span class="ib"><i data-icon="eye"></i></span><div><b>Read the picture:</b> How does the woodpecker get its food?<div class="writeline"></div></div></div>'''))
 
 # ------------------------------------------------------------ 47 rain forest
@@ -162,10 +162,15 @@ PAGE_CSS = (R/'build.py').read_text().split("PAGE_CSS = '''")[1].split("'''")[0]
 .zone .zh{display:flex;align-items:center;justify-content:center;gap:2mm;font:800 15pt/1 var(--display);color:#fff;background:var(--c1);border-radius:99px;padding:2.4mm 3mm;margin-bottom:2.5mm}
 .zone .zh svg{width:5mm;height:5mm;stroke:#fff}
 .zone .zg{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
-.zone .acard .pic{height:56mm}
+.zone .acard .pic{height:auto;aspect-ratio:1/1}
 .ex .writeline{height:9mm;border-bottom:1.6px solid #C9C4BA;margin-top:1mm}
 .w4{grid-template-columns:1fr 1fr}.w4 span{font-size:17pt;height:12mm;line-height:12mm}.w4 span:nth-child(3){border-left:0}.w4 span:nth-child(n+3){border-top:1.2px solid var(--c3)}
 .wp .pic{height:30mm}
+.hcard{display:flex;gap:3mm;align-items:center;background:#fff;border-radius:var(--r-l);box-shadow:var(--shadow);padding:2.5mm;border:1.4px solid var(--c3)}
+.hcard img{width:50mm;height:50mm;border-radius:var(--r-m);flex:none;display:block}
+.hcard .nm{font:800 18pt/1 var(--display);color:var(--c5);margin-bottom:1.5mm}
+.hcard p{margin:0;font-size:13pt;line-height:1.3}
+.cmp2 .thumbs img{border-radius:2.5mm}
 .lw2.l4{grid-template-columns:repeat(4,1fr);gap:4mm;padding:0}
 .lw2.l4 .pic{height:34mm}
 .lw2.l4 .ln{height:11mm}
