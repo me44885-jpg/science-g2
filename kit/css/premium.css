@@ -34,8 +34,6 @@ svg{display:block}
 .stripe i:nth-child(1){background:var(--school-navy)}.stripe i:nth-child(2){background:var(--school-yellow)}
 .stripe i:nth-child(3){background:var(--school-red)}.stripe i:nth-child(4){background:var(--school-green)}
 /* footer */
-.foot{position:absolute;left:13mm;right:13mm;bottom:7mm;display:flex;align-items:center;font:400 8.5pt/1 var(--read);color:var(--muted)}
-.foot .pn{margin-left:auto;width:9.5mm;height:9.5mm;border-radius:50%;background:var(--c1);color:#fff;font:800 11pt/9.9mm var(--display);text-align:center}
 /* headings */
 .eyebrow{display:flex;align-items:center;gap:1.8mm;font:700 10.5pt/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--c1)}
 .eyebrow svg{width:4.6mm;height:4.6mm;stroke:var(--c1)}
@@ -74,4 +72,11 @@ h1.title{font:800 30pt/1.05 var(--display);color:var(--c5);margin:1.5mm 0 2.5mm}
 .animal .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .animal .body{padding:3mm 4mm 3.6mm}
 .animal .nm{font:800 20pt/1 var(--display);color:var(--c5);text-align:center}
-.foot.ev{flex-direction:row-reverse}.foot.ev .pn{margin-left:0;margin-right:auto}
+.foot{position:absolute;left:13mm;right:13mm;bottom:4.5mm;display:flex;align-items:center;gap:3mm;padding-top:3.2mm}
+.foot::before{content:"";position:absolute;left:0;right:0;top:0;height:1mm;background:linear-gradient(90deg,var(--school-navy) 0 25%,var(--school-yellow) 25% 50%,var(--school-red) 50% 75%,var(--school-green) 75%)}
+.foot .ft{font:800 14pt/1 var(--display);color:var(--school-navy)}
+.foot .fm{font:400 10pt/1 var(--read);color:#6B7280;padding-left:3mm;border-left:1px solid #C9CDD4}
+.foot .pn{margin-left:auto;min-width:13mm;height:9mm;padding:0 2.5mm;box-sizing:border-box;border-radius:2mm;background:var(--school-navy);color:#fff;font:800 14pt/9mm var(--display);text-align:center;border-left:1.3mm solid var(--c1)}
+.foot.ev{flex-direction:row-reverse}
+.foot.ev .pn{margin-left:0;margin-right:auto;border-left:0;border-right:1.3mm solid var(--c1)}
+.foot.ev .fm{padding-left:0;border-left:0;padding-right:3mm;border-right:1px solid #C9CDD4}
