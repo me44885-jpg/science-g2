@@ -15,7 +15,8 @@ html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cha
 .op .chap{{display:inline-flex;align-items:center;gap:2.5mm;background:var(--school-yellow);color:var(--school-navy);font:800 15pt/1 var(--display);letter-spacing:.18em;text-transform:uppercase;padding:2.6mm 5mm;border-radius:2.5mm}}
 .op .chap svg{{width:6mm;height:6mm;stroke:var(--school-navy)}}
 .op h1{{font:800 50pt/.95 var(--display);margin:4mm 0 0;text-shadow:0 1mm 4mm rgba(0,0,0,.45)}}
-.op .lessons{{position:absolute;right:12mm;top:62mm;display:flex;flex-direction:column;gap:4mm;width:84mm}}
+.op .logo{{position:absolute;top:8mm;right:11mm;height:25mm;filter:drop-shadow(0 0 .6mm #fff) drop-shadow(0 0 .6mm #fff) drop-shadow(0 0 1.2mm rgba(255,255,255,.9))}}
+.op .lessons{{position:absolute;left:12mm;top:76mm;display:flex;flex-direction:column;gap:4mm;width:84mm}}
 .op .ls{{display:flex;align-items:center;gap:3.5mm;background:rgba(255,255,255,.94);border-radius:4mm;padding:3.2mm 4mm;box-shadow:0 2mm 6mm rgba(0,0,0,.25);border-left:2.4mm solid var(--a)}}
 .op .ls .ic{{width:12mm;height:12mm;border-radius:3mm;background:var(--a);display:grid;place-items:center;flex:none}}
 .op .ls .ic svg{{width:7mm;height:7mm;stroke:#fff}}
@@ -26,7 +27,7 @@ html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cha
 .op .learn{{display:flex;gap:3mm;margin-bottom:4mm}}
 .op .learn span{{flex:1;display:flex;align-items:center;justify-content:center;gap:2mm;background:rgba(255,255,255,.92);border-radius:99px;padding:2.4mm 2mm;font:800 11.5pt/1 var(--display);color:var(--school-navy)}}
 .op .learn svg{{width:5mm;height:5mm;stroke:var(--a)}}
-.op .lt{{font:800 10pt/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:#fff;margin:0 0 2.5mm 1mm}}
+.op .lt{{display:inline-block;font:800 10.5pt/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--school-navy);border:.8mm solid var(--school-yellow);border-radius:99px;padding:2mm 4.5mm;margin:0 0 2.5mm 0}}
 .op .big{{display:flex;align-items:center;gap:5mm;background:#fff;border-radius:5mm;padding:4mm 5mm;box-shadow:0 3mm 8mm rgba(0,0,0,.3);border:1.2mm solid var(--school-yellow)}}
 .op .badge{{flex:none;width:28mm;height:28mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF6B4A,#D9381E);display:grid;place-items:center;text-align:center;color:#FFE34D;font:800 11pt/1.02 var(--display);box-shadow:inset 0 -1.5mm 0 rgba(0,0,0,.18)}}
 .op .badge b{{display:block;font-size:20pt;color:#fff}}
@@ -35,8 +36,8 @@ html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cha
 </style></head><body>
 <section class="page op" id="p33">
   <img class="bg" src="{IMG}ch4_opener.jpg" alt="A polar bear on sea ice in front of a desert, an Arctic sea, a woodland forest and a rain forest">
-  <div class="shade"></div><div class="stripe4"><i></i><i></i><i></i><i></i></div>
-  <div class="brand"><img src="{IMG}logo.png" alt="Ajyal Al-Mawaheb School logo">Ajyal Al-Mawaheb School</div>
+  <div class="shade"></div>
+  <img class="logo" src="{IMG}logo.png" alt="Ajyal Al-Mawaheb School logo">
   <div class="head"><span class="chap"><i data-icon="book"></i>Chapter 4</span><h1>Kinds of<br>Habitats</h1></div>
   <div class="lessons">
     <div class="ls" style="--a:#D95D27"><span class="ic"><i data-icon="sun"></i></span><div><div class="k">Lesson 1</div><div class="t">Hot and Cold Deserts</div></div><span class="p">p. 34</span></div>
