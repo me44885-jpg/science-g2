@@ -11,7 +11,7 @@ def top(theme='hot'):
     return f'''<div class="topbar"><img class="logo" src="{IMG}logo.png" alt="Ajyal Al-Mawaheb School logo"><span class="school">Ajyal Al-Mawaheb School</span>
     <div class="chips"><span class="chip navy">{CH}</span><span class="chip theme"><i data-icon="{icon}"></i>{LT}</span></div></div>
   <div class="stripe"><i></i><i></i><i></i><i></i></div>'''
-def foot(n): return f'<div class="foot">{LT} · Chapter 4 – Lesson 2<span class="pn">{n}</span></div>'
+def foot(n): return f'<div class="foot{" ev" if n%2==0 else ""}">{LT} · Chapter 4 – Lesson 2<span class="pn">{n}</span></div>'
 def page(n, body, theme='hot'):
     return f'<section class="page {theme}" id="p{n}">\n  {top(theme)}\n  {body}\n  {foot(n)}\n</section>'
 def listen(i, title):
@@ -83,7 +83,7 @@ an = ''.join(f'<div class="hcard"><img src="{IMG}{f}" alt="{n}"><div><div class=
 P.append(page(46, f'''<div class="eyebrow" style="margin-top:4mm"><i data-icon="paw"></i>Forest animals</div>
   <h1 class="title" style="font-size:26pt;margin:1mm 0 1.5mm">How do animals live in the forest?</h1>
   <div style="display:grid;grid-template-columns:1fr 62mm;gap:4mm">
-    <div class="fact" style="align-items:center"><span class="ib"><i data-icon="paw"></i></span><p style="font-size:15pt"><b>Deer</b>, <b>bears</b>, <b>foxes</b>, birds, insects and worms live in the woodland forest.</p></div>
+    <div class="fact" style="align-items:center"><span class="ib"><i data-icon="paw"></i></span><p style="font-size:15pt"><b>Deer</b>, <b>bears</b>, <b>foxes</b>, <b>birds</b>, <b>insects</b> and <b>worms</b> live in the woodland forest.</p></div>
     {listen(4, 'Life in the woodland forest')}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:5mm">{an}</div>
   <div class="qline"><span class="ib"><i data-icon="eye"></i></span><div><b>Read the picture:</b> How does the woodpecker get its food?<div class="writeline"></div></div></div>'''))
@@ -104,7 +104,7 @@ cmp = f'''<div class="cmp2">
   <div></div><div class="h hot"><i data-icon="trees"></i>Woodland forest</div><div class="h cold"><i data-icon="cloud-rain"></i>Rain forest</div>
   <div class="k"><i data-icon="tree"></i>Trees</div><div class="v both"><i data-icon="trees" style="stroke:#3E7D2A"></i>Many trees</div>
   <div class="k"><i data-icon="cloud-rain"></i>Rain</div><div class="v hot"><i data-icon="droplet"></i>Enough rain</div><div class="v cold"><i data-icon="cloud-rain"></i>Almost every day</div>
-  <div class="k"><i data-icon="leaf"></i>Leaves</div><div class="v hot"><i data-icon="leaf"></i>Fall in autumn</div><div class="v cold"><i data-icon="leaf-2"></i>Tall trees, large leaves</div>
+  <div class="k"><i data-icon="leaf"></i>Leaves</div><div class="v hot"><i data-icon="leaf"></i>Fall in autumn</div><div class="v cold"><i data-icon="leaf-2"></i>Large leaves</div>
   <div class="k"><i data-icon="paw"></i>Animals</div><div class="v hot">{th(['owl', 'woodpecker', 'squirrel', 'deer'])}</div><div class="v cold">{th(['parrot', 'bat', 'tiger', 'anteater'])}</div>
 </div>'''
 # ------------------------------------------------------------ 48 rain forest animals
@@ -114,7 +114,7 @@ def zone(t, icon, items):
 P.append(page(48, f'''<div class="eyebrow" style="margin-top:4mm"><i data-icon="paw"></i>Rain forest animals</div>
   <h1 class="title" style="font-size:26pt;margin:1mm 0 1.5mm">Where do rain forest animals live?</h1>
   <div style="display:grid;grid-template-columns:1fr 62mm;gap:4mm">
-    <div class="fact" style="align-items:center"><span class="ib"><i data-icon="paw"></i></span><p style="font-size:15pt">Bats, insects and colorful birds live in the <b>treetops</b>. This parrot eats <b>fruit</b> and <b>seeds</b> from tall trees. <b>Tigers</b> and <b>anteaters</b> live on the <b>ground</b>.</p></div>
+    <div class="fact" style="align-items:center"><span class="ib"><i data-icon="paw"></i></span><p style="font-size:15pt"><b>Bats</b>, <b>insects</b> and <b>colorful birds</b> live in the <b>treetops</b>. This parrot eats <b>fruit</b> and <b>seeds</b> from tall trees. <b>Tigers</b> and <b>anteaters</b> live on the <b>ground</b>.</p></div>
     {listen(6, 'Rain forest animals')}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm">
     {zone('In the treetops', 'trees', [('Parrot', 'parrot.jpg'), ('Bat', 'bat.jpg')])}
