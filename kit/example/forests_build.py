@@ -9,7 +9,7 @@ LT, CH = 'Forests', 'Chapter 4 · Lesson 2'
 def top(theme='hot'):
     icon = 'trees' if theme == 'hot' else 'cloud-rain'
     return f'''<div class="topbar"><img class="logo" src="{IMG}logo.png" alt="Ajyal Al-Mawaheb School logo"><span class="school">Ajyal Al-Mawaheb School</span>
-    <div class="chips"><span class="chip navy">{CH}</span><span class="chip theme"><i data-icon="{icon}"></i>{LT}</span></div></div>
+    <div class="hd"><span class="k">{CH}</span><span class="t">{LT}</span></div></div>
   <div class="stripe"><i></i><i></i><i></i><i></i></div>'''
 def foot(n): return f'<div class="foot{" ev" if n%2==0 else ""}"><span class="ft">Forests</span><span class="fm">Chapter 4 · Lesson 2</span><span class="pn">{n}</span></div>'
 def page(n, body, theme='hot'):

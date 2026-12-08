@@ -7,7 +7,7 @@ OWL, ALEX = 'Ollie the Owl', 'Explorer Alex'
 def top(theme='hot'):
     icon = 'sun' if theme == 'hot' else 'snowflake'
     return f'''<div class="topbar"><img class="logo" src="{IMG}logo.png" alt="Ajyal Al-Mawaheb School logo"><span class="school">Ajyal Al-Mawaheb School</span>
-    <div class="chips"><span class="chip navy">Chapter 4 · Lesson 1</span><span class="chip theme"><i data-icon="{icon}"></i>Hot and Cold Deserts</span></div></div>
+    <div class="hd"><span class="k">Chapter 4 · Lesson 1</span><span class="t">Hot and Cold Deserts</span></div></div>
   <div class="stripe"><i></i><i></i><i></i><i></i></div>'''
 def foot(n): return f'<div class="foot{" ev" if n%2==0 else ""}"><span class="ft">Hot and Cold Deserts</span><span class="fm">Chapter 4 · Lesson 1</span><span class="pn">{n}</span></div>'
 def page(n, cls, body, theme='hot'):
