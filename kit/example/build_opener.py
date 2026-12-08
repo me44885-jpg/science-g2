@@ -5,19 +5,19 @@ IMG = '../assets/img/'
 html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Chapter 4 – Kinds of Habitats</title>
 <link rel="stylesheet" href="../css/premium.css"><link rel="stylesheet" href="../css/lesson_extra.css"><style>
 .op{{padding:0 !important;overflow:hidden;background:#0D1A4A !important}}
-.op .bg{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
+.op .bg{{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}}
 .op .shade{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,26,74,.78) 0%,rgba(13,26,74,.25) 30%,rgba(13,26,74,0) 45%,rgba(13,26,74,0) 68%,rgba(13,26,74,.72) 100%)}}
 .op .stripe4{{position:absolute;left:0;right:0;top:0;height:2.2mm;display:flex}}.op .stripe4 i{{flex:1}}
 .op .stripe4 i:nth-child(1){{background:var(--school-navy)}}.op .stripe4 i:nth-child(2){{background:var(--school-yellow)}}.op .stripe4 i:nth-child(3){{background:var(--school-red)}}.op .stripe4 i:nth-child(4){{background:var(--school-green)}}
-.op .brand{{position:absolute;top:9mm;right:12mm;display:flex;align-items:center;gap:2.5mm;background:rgba(255,255,255,.92);border-radius:99px;padding:1.6mm 4mm 1.6mm 1.8mm;font:700 10.5pt/1 var(--display);color:var(--school-navy)}}
+.op .brand{{position:absolute;top:9mm;right:12mm;display:flex;align-items:center;gap:2.5mm;background:#fff;border-radius:99px;padding:1.6mm 4mm 1.6mm 1.8mm;font:700 10.5pt/1 var(--display);color:var(--school-navy)}}
 .op .brand img{{height:9mm}}
 .op .head{{position:absolute;top:12mm;left:12mm;color:#fff}}
 .op .chap{{display:inline-flex;align-items:center;gap:2.5mm;background:var(--school-yellow);color:var(--school-navy);font:800 15pt/1 var(--display);letter-spacing:.18em;text-transform:uppercase;padding:2.6mm 5mm;border-radius:2.5mm}}
 .op .chap svg{{width:6mm;height:6mm;stroke:var(--school-navy)}}
-.op h1{{font:800 50pt/.95 var(--display);margin:4mm 0 0;text-shadow:0 1mm 4mm rgba(0,0,0,.45)}}
-.op .logo{{position:absolute;top:8mm;right:11mm;height:25mm;filter:drop-shadow(0 0 .6mm #fff) drop-shadow(0 0 .6mm #fff) drop-shadow(0 0 1.2mm rgba(255,255,255,.9))}}
+.op h1{{font:800 50pt/.95 var(--display);margin:4mm 0 0;}}
+.op .logo{{position:absolute;top:8mm;right:11mm;height:28mm}}
 .op .lessons{{position:absolute;left:12mm;top:76mm;display:flex;flex-direction:column;gap:3.5mm;width:max-content;min-width:72mm}}
-.op .ls{{display:flex;align-items:stretch;background:rgba(13,26,74,.82);border:.5mm solid rgba(255,255,255,.45);border-radius:3.5mm;overflow:hidden;box-shadow:0 2mm 6mm rgba(0,0,0,.3)}}
+.op .ls{{display:flex;align-items:stretch;background:#16255C;border:.5mm solid #8C96B8;border-radius:3.5mm;overflow:hidden;}}
 .op .ls .num{{flex:none;width:21mm;background:var(--a);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:2.2mm 0}}
 .op .ls .num small{{font:800 7.5pt/1 var(--display);letter-spacing:.2em;opacity:.9}}
 .op .ls .num b{{font:800 26pt/1 var(--display)}}
@@ -25,19 +25,19 @@ html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cha
 .op .ls .tt svg{{margin-left:auto;width:9mm;height:9mm;stroke:var(--a);stroke-width:2.2;flex:none}}
 .op .bottom{{position:absolute;left:12mm;right:12mm;bottom:12mm}}
 .op .learn{{display:flex;gap:3mm;margin-bottom:4mm}}
-.op .learn span{{flex:1;display:flex;align-items:center;justify-content:center;gap:2mm;background:rgba(255,255,255,.92);border-radius:99px;padding:2.4mm 2mm;font:800 11.5pt/1 var(--display);color:var(--school-navy)}}
+.op .learn span{{flex:1;display:flex;align-items:center;justify-content:center;gap:2mm;background:#fff;border-radius:99px;padding:2.4mm 2mm;font:800 11.5pt/1 var(--display);color:var(--school-navy)}}
 .op .learn svg{{width:5mm;height:5mm;stroke:var(--a)}}
 .op .lt{{display:inline-block;font:800 10.5pt/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--school-navy);border:.8mm solid var(--school-yellow);border-radius:99px;padding:2mm 4.5mm;margin:0 0 2.5mm 0}}
-.op .big{{display:flex;align-items:center;gap:5mm;background:#fff;border-radius:5mm;padding:4mm 5mm;box-shadow:0 3mm 8mm rgba(0,0,0,.3);border:1.2mm solid var(--school-yellow)}}
-.op .badge{{flex:none;width:28mm;height:28mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF6B4A,#D9381E);display:grid;place-items:center;text-align:center;color:#FFE34D;font:800 11pt/1.02 var(--display);box-shadow:inset 0 -1.5mm 0 rgba(0,0,0,.18)}}
+.op .big{{display:flex;align-items:center;gap:5mm;background:#fff;border-radius:5mm;padding:4mm 5mm;border:1.2mm solid var(--school-yellow)}}
+.op .badge{{flex:none;width:28mm;height:28mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF6B4A,#D9381E);display:grid;place-items:center;text-align:center;color:#FFE34D;font:800 11pt/1.02 var(--display);}}
 .op .badge b{{display:block;font-size:20pt;color:#fff}}
 .op .big .q{{font:800 22pt/1.15 var(--display);color:var(--school-navy)}}
 .op .big .s{{font:400 12.5pt/1.3 var(--read);color:#4B5563;margin-top:1.5mm}}
 </style></head><body>
 <section class="page op" id="p33">
-  <img class="bg" src="{IMG}ch4_opener.jpg" alt="A polar bear on sea ice in front of a desert, an Arctic sea, a woodland forest and a rain forest">
-  <div class="shade"></div>
-  <img class="logo" src="{IMG}logo.png" alt="Ajyal Al-Mawaheb School logo">
+  <img class="bg" src="{IMG}ch4_opener_flat.jpg" alt="A polar bear on sea ice in front of a desert, an Arctic sea, a woodland forest and a rain forest">
+  
+  <img class="logo" src="{IMG}logo_glow.png" alt="Ajyal Al-Mawaheb School logo">
   <div class="head"><span class="chap"><i data-icon="book"></i>Chapter 4</span><h1>Kinds of<br>Habitats</h1></div>
   <div class="lessons">
     <div class="ls" style="--a:#E06A2B"><div class="num"><small>LESSON</small><b>1</b></div><div class="tt">Hot and Cold Deserts</div></div>
