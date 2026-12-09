@@ -36,7 +36,7 @@ P.append(page(43, f'''<div class="hero">
   <div class="dlg">
     <div class="row r"><div class="bubble right owl"><span class="who">{OWL}</span>All forests are the same. They all have lots of trees. Right?</div><img class="char" src="{IMG}char_guide.png" alt="{OWL}" style="height:25mm"></div>
     <div class="row l"><img class="char" src="{IMG}char_explorer.png" alt="{ALEX}" style="height:33mm"><div class="bubble left alex"><span class="who">{ALEX}</span>Forests have <b>many trees</b>. But some forests get <b>enough rain</b>, and some forests get rain <b>almost every day</b>!</div></div>
-    <div class="row r"><div class="bubble right owl"><span class="who">{OWL}</span>Two kinds of forests? Wow! Let's go and explore them!</div><img class="char" src="{IMG}char_guide.png" alt="{OWL}" style="height:25mm"></div>
+    <div class="row r"><div class="bubble right owl"><span class="who">{OWL}</span>Different kinds of forests? Wow! Let's explore two of them!</div><img class="char" src="{IMG}char_guide.png" alt="{OWL}" style="height:25mm"></div>
   </div>
   <div class="bottom">
     <div class="qcard"><div class="k"><i data-icon="bulb"></i>Predict first</div><div class="q">Do all forests get the same rain?</div>
