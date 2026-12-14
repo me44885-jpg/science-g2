@@ -137,7 +137,8 @@ await step("التراجع ثم الإعادة", async () => {
 });
 
 await step("السحب والإفلات (وإن رفض الخادم الموضع تظهر نافذة التحذير)", async () => {
-  const src = p.locator("[data-entry]").nth(3);
+  // حصة مفردة (الحصة المتصلة تُنقل كاملة فيختلف موضعها النهائي عن الخانة المستهدفة)
+  const src = p.locator("[data-entry]:not(.dbl)").nth(3);
   const id = await src.getAttribute("data-entry");
   const before = await pos(id);
   await src.click();
