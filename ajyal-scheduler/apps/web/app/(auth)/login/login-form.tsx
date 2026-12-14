@@ -13,6 +13,7 @@ export function LoginForm({ next }: { next?: string }) {
       <div className="space-y-2">
         <Label htmlFor="email">البريد الإلكتروني</Label>
         <Input id="email" name="email" type="email" dir="ltr" autoComplete="email" required
+          key={state.email} defaultValue={state.email}
           aria-invalid={!!state.fieldErrors?.email} />
         <FieldError>{state.fieldErrors?.email}</FieldError>
       </div>

@@ -10,6 +10,7 @@ export const NAV: NavItem[] = [
   { href: "/loads", label: "الأنصبة والإسناد", icon: "Scale", phase: 2, group: "البيانات" },
   { href: "/rooms", label: "الغرف والمرافق", icon: "DoorOpen", phase: 2, group: "البيانات" },
   { href: "/duties", label: "المناوبات", icon: "ShieldCheck", phase: 2, group: "البيانات" },
+  { href: "/import", label: "استيراد وتصدير Excel", icon: "FileUp", phase: 2, group: "البيانات", roles: ["admin", "scheduler"] },
   { href: "/generate", label: "إنشاء الجدول الذكي", icon: "Sparkles", phase: 3, group: "الجدولة", roles: ["admin", "scheduler"] },
   { href: "/timetables", label: "عرض الجداول", icon: "CalendarDays", phase: 4, group: "الجدولة" },
   { href: "/versions", label: "الإصدارات", icon: "GitBranch", phase: 4, group: "الجدولة", roles: ["admin", "scheduler"] },
@@ -19,4 +20,4 @@ export const NAV: NavItem[] = [
   { href: "/audit", label: "سجل العمليات", icon: "History", phase: 1, group: "النظام", roles: ["admin"] },
 ];
 
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;

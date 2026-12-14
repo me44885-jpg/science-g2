@@ -12,9 +12,9 @@ const TABLES: Record<string, string> = {
   teacher_subjects: "تأهيل المعلمين", teacher_stage_assignments: "مراحل المعلمين", rooms: "الغرف",
   duty_locations: "مواقع المناوبة", duty_periods: "أوقات المناوبة", duty_requirements: "احتياج المناوبة",
   schedule_runs: "تشغيل المحرك", schedule_versions: "الإصدارات", schedule_entries: "الحصص",
-  duty_assignments: "المناوبات", user_profiles: "المستخدمون", user_permissions: "الصلاحيات", scheduling_rules: "القواعد",
+  duty_assignments: "المناوبات", excel_import: "استيراد Excel", teacher_availability: "توفر المعلمين", teacher_preferences: "تفضيلات المعلمين", duty_sheets: "أوراق المناوبة", user_profiles: "المستخدمون", user_permissions: "الصلاحيات", scheduling_rules: "القواعد",
 };
-const ACTION = { INSERT: { l: "إضافة", v: "success" }, UPDATE: { l: "تعديل", v: "default" }, DELETE: { l: "حذف", v: "destructive" } } as const;
+const ACTION = { INSERT: { l: "إضافة", v: "success" }, UPDATE: { l: "تعديل", v: "default" }, DELETE: { l: "حذف", v: "destructive" }, IMPORT: { l: "استيراد", v: "navy" } } as const;
 
 const FIELDS: Record<string, string> = {
   name: "الاسم", full_name: "الاسم", short_name: "الاسم المختصر", branding: "الهوية والترويسة", logo_path: "الشعار",
@@ -24,7 +24,13 @@ const FIELDS: Record<string, string> = {
   approved_at: "الاعتماد", approved_by: "المعتمِد", transition_minutes: "دقائق الانتقال",
 };
 
-function describe(row: { old_data: unknown; new_data: unknown }) {
+const IMPORT_LABELS: Record<string, string> = { subjects: "مواد", teachers: "معلمون", classrooms: "فصول", requirements: "أنصبة" };
+function describe(row: { action?: string; old_data: unknown; new_data: unknown }) {
+  if (row.action === "IMPORT") {
+    const st = (row.new_data ?? {}) as Record<string, { new: number; updated: number }>;
+    return Object.entries(st).filter(([, v]) => v.new || v.updated)
+      .map(([k, v]) => `${IMPORT_LABELS[k] ?? k}: ${v.new} جديد، ${v.updated} محدّث`).join(" · ");
+  }
   const o = (row.old_data ?? {}) as Record<string, unknown>;
   const n = (row.new_data ?? {}) as Record<string, unknown>;
   const name = (n.full_name ?? n.name ?? o.full_name ?? o.name ?? "") as string;
@@ -59,7 +65,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             <THead><TR><TH>الوقت</TH><TH>المستخدم</TH><TH>العملية</TH><TH>الجدول</TH><TH>التفاصيل</TH></TR></THead>
             <TBody>
               {(logs ?? []).map((l) => {
-                const a = ACTION[l.action as keyof typeof ACTION];
+                const a = ACTION[l.action as keyof typeof ACTION] ?? { l: l.action, v: "muted" as const };
                 return (
                   <TR key={l.id}>
                     <TD className="tabular whitespace-nowrap text-muted-foreground">

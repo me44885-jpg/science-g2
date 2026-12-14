@@ -973,14 +973,26 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "dashboard_stats":
+            "apply_default_requirements":
+{ Args: { "p_classroom"?: string,"p_stage": string }; Returns: number
+                           },
+"dashboard_stats":
 { Args: { "p_year": string }; Returns: Json
                            },
 "delete_demo_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"import_data":
+{ Args: { "p": Json }; Returns: Json
+                           },
 "my_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"replace_periods":
+{ Args: { "p_profile": string,"p_rows": Json }; Returns: number
+                           },
+"save_teacher":
+{ Args: { "p": Json }; Returns: string
                            },
 "version_conflicts":
 { Args: { "p_version": string }; Returns: {

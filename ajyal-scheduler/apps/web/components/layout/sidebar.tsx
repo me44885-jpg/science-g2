@@ -3,14 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import {
+import { FileUp,
   BookOpen, CalendarDays, Clock, DoorOpen, FileSpreadsheet, GitBranch, History, LayoutDashboard,
   Menu, Scale, School, Settings, ShieldCheck, Sparkles, UserCog, Users, X,
 } from "lucide-react";
 import { CURRENT_PHASE, NAV } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-const ICONS = { BookOpen, CalendarDays, Clock, DoorOpen, FileSpreadsheet, GitBranch, History, LayoutDashboard,
+const ICONS = { FileUp, BookOpen, CalendarDays, Clock, DoorOpen, FileSpreadsheet, GitBranch, History, LayoutDashboard,
   Scale, School, Settings, ShieldCheck, Sparkles, UserCog, Users } as const;
 
 export function Sidebar({ role, schoolName, logo }: { role: string; schoolName: string; logo: string }) {

@@ -1,4 +1,5 @@
 "use client";
+import { keepValues } from "@/components/crud/form-dialog";
 import Image from "next/image";
 import { useActionState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
@@ -28,7 +29,7 @@ export function SchoolForm({ name, shortName, branding }: { name: string; shortN
     </div>
   );
   return (
-    <form action={action} className="grid gap-4 md:grid-cols-2">
+    <form method="post" onSubmit={keepValues(action)} className="grid gap-4 md:grid-cols-2">
       {field("name", "اسم المدرسة", name)}
       {field("short_name", "الاسم المختصر", shortName ?? "")}
       {field("ministry_line", "سطر الجهة في الترويسة", branding.ministry_line, "مثال: وزارة التعليم — الإدارة العامة للتعليم بالمنطقة الشرقية")}
@@ -47,7 +48,7 @@ export function LogoForm({ slot, label }: { slot: "school" | "header"; label: st
   const [state, action, pending] = useActionState(uploadLogo, {});
   useToast(state);
   return (
-    <form action={action} className="flex flex-wrap items-end gap-3">
+    <form method="post" onSubmit={keepValues(action)} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="slot" value={slot} />
       <div className="space-y-2">
         <Label htmlFor={`logo-${slot}`}>{label}</Label>

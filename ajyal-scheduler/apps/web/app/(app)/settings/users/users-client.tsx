@@ -1,4 +1,5 @@
 "use client";
+import { keepValues } from "@/components/crud/form-dialog";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2, UserPlus } from "lucide-react";
@@ -23,7 +24,7 @@ export function NewUserDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button><UserPlus /> مستخدم جديد</Button></DialogTrigger>
       <DialogContent title="إضافة مستخدم" description="يُنشأ الحساب مفعّلًا ويستطيع الدخول مباشرة">
-        <form action={action} className="space-y-4">
+        <form method="post" onSubmit={keepValues(action)} className="space-y-4">
           <div className="space-y-2"><Label htmlFor="full_name">الاسم</Label><Input id="full_name" name="full_name" required /></div>
           <div className="space-y-2"><Label htmlFor="email">البريد الإلكتروني</Label><Input id="email" name="email" type="email" dir="ltr" required /></div>
           <div className="space-y-2"><Label htmlFor="password">كلمة مرور مؤقتة</Label><Input id="password" name="password" type="password" dir="ltr" minLength={8} required /></div>

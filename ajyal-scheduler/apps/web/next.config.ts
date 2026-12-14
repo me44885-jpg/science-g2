@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // يسمح بفتح خادم التطوير عبر 127.0.0.1 إضافةً إلى localhost (Next 16 يحجبه افتراضيًا)
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {
       "*.css": {
