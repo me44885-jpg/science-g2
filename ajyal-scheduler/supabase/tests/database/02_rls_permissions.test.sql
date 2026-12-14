@@ -3,6 +3,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(18);
 
+-- عزل الاختبار عن المستخدمين الموجودين محليًا (تُستعاد بعد rollback)
+delete from public.audit_logs;
+delete from auth.users;
+
 -- مستخدمون: أول مستخدم يصبح مديرًا تلقائيًا، والبقية مشاهدون
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('11111111-1111-1111-1111-111111111111', 'admin@test.local',     '{"full_name":"مدير"}', 'authenticated', 'authenticated');

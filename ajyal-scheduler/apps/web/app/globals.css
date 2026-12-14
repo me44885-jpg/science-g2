@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* هوية مدارس أجيال المواهب: كحلي، فيروزي، أصفر، برتقالي (من الشعار) */
+:root {
+  --background: #f6f8fb;
+  --foreground: #0f1a3a;
+  --card: #ffffff;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6785;
+  --border: #dde3ee;
+  --primary: #00876d;
+  --primary-foreground: #ffffff;
+  --navy: #0f1a4a;
+  --accent-yellow: #f2d500;
+  --accent-orange: #e8400c;
+  --destructive: #d92d20;
+  --warning: #f59e0b;
+  --success: #12a150;
+  --ring: #00876d;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-navy: var(--navy);
+  --color-brand-yellow: var(--accent-yellow);
+  --color-brand-orange: var(--accent-orange);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --font-sans: var(--font-arabic), system-ui, sans-serif;
+}
+
+* { border-color: var(--border); }
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* الأرقام والأوقات تبقى لاتينية لتطابق نماذج المدرسة */
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
