@@ -1,8 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Loader2, RotateCcw, Save, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { useRunAction } from "@/components/crud/form-dialog";
@@ -17,7 +16,8 @@ export function RequirementsEditor({ subject, rows: initial, teachers, canEdit }
   rows: Row[]; teachers: Teacher[]; canEdit: boolean;
 }) {
   const [rows, setRows] = useState(initial);
-  useEffect(() => setRows(initial), [initial]);
+  const [src, setSrc] = useState(initial);
+  if (src !== initial) { setSrc(initial); setRows(initial); }
   const { pending, run } = useRunAction();
   const dirty = JSON.stringify(rows) !== JSON.stringify(initial);
 

@@ -1,6 +1,6 @@
 "use client";
-import { keepValues } from "@/components/crud/form-dialog";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { keepValues , useToastAction } from "@/components/crud/form-dialog";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2, UserPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -15,11 +15,7 @@ const ROLE_LABEL: Record<string, string> = { admin: "مدير النظام", sch
 
 export function NewUserDialog() {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(createUser, {});
-  useEffect(() => {
-    if (state.error) toast.error(state.error);
-    if (state.ok) { toast.success(state.message); setOpen(false); }
-  }, [state]);
+  const [, action, pending] = useToastAction(createUser, () => setOpen(false));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button><UserPlus /> مستخدم جديد</Button></DialogTrigger>

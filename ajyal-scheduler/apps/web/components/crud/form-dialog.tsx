@@ -1,5 +1,5 @@
 "use client";
-import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
+import { startTransition, useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -112,6 +112,19 @@ export function keepValues(formAction: (fd: FormData) => void) {
   };
 }
 
+/** useActionState مع رسالة النجاح/الخطأ وإجراء لاحق داخل الإجراء نفسه (بدل useEffect) */
+export function useToastAction(
+  action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>,
+  onOk?: (r: ActionResult) => void, fallback = "تم الحفظ",
+) {
+  return useActionState(async (prev: ActionResult, fd: FormData) => {
+    const r = await action(prev, fd);
+    if (r.error) toast.error(r.error);
+    else if (r.ok) { toast.success(r.message ?? fallback); onOk?.(r); }
+    return r;
+  }, {});
+}
+
 /** نافذة إضافة/تعديل عامة تعمل مع Server Action */
 export function FormDialog({
   title, description, fields, values = {}, action, trigger, mode = "create", wide,
@@ -121,11 +134,7 @@ export function FormDialog({
   trigger?: React.ReactNode; mode?: "create" | "edit"; wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(action, {});
-  useEffect(() => {
-    if (state.error) toast.error(state.error);
-    else if (state.ok) { toast.success(state.message ?? "تم الحفظ"); setOpen(false); }
-  }, [state]);
+  const [, formAction, pending] = useToastAction(action, () => setOpen(false));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>

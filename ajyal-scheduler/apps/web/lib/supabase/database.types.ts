@@ -982,6 +982,15 @@ isOneToOne: false
             "apply_default_requirements":
 { Args: { "p_classroom"?: string,"p_stage": string }; Returns: number
                            },
+"apply_schedule_change":
+{ Args: { "p_action"?: string,"p_dry_run"?: boolean,"p_ops": Json,"p_reason"?: string,"p_version": string }; Returns: Json
+                           },
+"approve_version":
+{ Args: { "p_version": string }; Returns: Json
+                           },
+"copy_version":
+{ Args: { "p_kind"?: string,"p_name": string,"p_notes"?: string,"p_version": string }; Returns: string
+                           },
 "dashboard_stats":
 { Args: { "p_year": string }; Returns: Json
                            },

@@ -1,9 +1,9 @@
 "use client";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Play, Save, SearchCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { keepValues } from "@/components/crud/form-dialog";
+import { keepValues , useToastAction } from "@/components/crud/form-dialog";
 import { IssueList, type Issue } from "@/components/schedule/issue-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,14 +26,9 @@ export function GenerateForm({ stages, runningId }: { stages: { id: string; name
   const [selected, setSelected] = useState<string[]>(stages.map((s) => s.id));
   const [pre, setPre] = useState<PreflightResult | null>(null);
   const [checking, startCheck] = useTransition();
-  const [state, formAction, pending] = useActionState(startRun, {});
   const [runId, setRunId] = useState<string | null>(runningId);
   const [poll, setPoll] = useState<RunPoll | null>(null);
-
-  useEffect(() => {
-    if (state.error) toast.error(state.error);
-    else if (state.ok && state.id) { toast.success(state.message ?? "بدأ إنشاء الجدول"); setRunId(state.id); }
-  }, [state]);
+  const [, formAction, pending] = useToastAction(startRun, (r) => { if (r.id) setRunId(r.id); }, "بدأ إنشاء الجدول");
 
   // متابعة التقدم كل ثانيتين حتى انتهاء التشغيل
   useEffect(() => {
@@ -124,12 +119,8 @@ type Rule = { id: string; code: string; name: string; description: string | null
 const TOGGLEABLE_HARD = ["duty_requires_free_adjacent", "subject_max_per_day", "double_periods", "teacher_daily_max"];
 
 export function RuleRow({ rule }: { rule: Rule }) {
-  const [state, formAction, pending] = useActionState(saveRule, {});
   const [dirty, setDirty] = useState(false);
-  useEffect(() => {
-    if (state.error) toast.error(state.error);
-    else if (state.ok) { toast.success(state.message ?? "تم الحفظ"); setDirty(false); }
-  }, [state]);
+  const [, formAction, pending] = useToastAction(saveRule, () => setDirty(false));
   const locked = rule.is_hard && !TOGGLEABLE_HARD.includes(rule.code);
   const formId = `rule-${rule.id}`;
   return (

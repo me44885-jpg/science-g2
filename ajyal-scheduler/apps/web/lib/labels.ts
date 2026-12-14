@@ -36,3 +36,6 @@ export const SEVERITY = {
   soft: { label: "تفضيلي", variant: "warning" },
   info: { label: "معلومة", variant: "muted" },
 } as const;
+
+/** أنواع عرض الجداول (مشتركة بين الخادم والعميل) */
+export const TIMETABLE_VIEWS = ["school", "stage-classes", "stage-teachers", "class", "teacher", "room", "duty", "timing"] as const;

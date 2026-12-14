@@ -2,7 +2,7 @@
 // التشغيل: BASE_URL=http://127.0.0.1:3000 node e2e/phase2.e2e.mjs
 // ينشئ بيانات بالبادئة E2E ويحذفها في النهاية.
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";

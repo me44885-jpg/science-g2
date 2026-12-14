@@ -20,4 +20,4 @@ export const NAV: NavItem[] = [
   { href: "/audit", label: "سجل العمليات", icon: "History", phase: 1, group: "النظام", roles: ["admin"] },
 ];
 
-export const CURRENT_PHASE = 3;
+export const CURRENT_PHASE = 4;

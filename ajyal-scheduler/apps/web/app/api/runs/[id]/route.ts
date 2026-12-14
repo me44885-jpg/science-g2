@@ -55,6 +55,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 }
 
 function strip<T extends { engine_job_id?: unknown; created_at?: unknown }>(r: T) {
-  const { engine_job_id: _j, created_at: _c, ...rest } = r;
+  const rest = { ...r };
+  delete rest.engine_job_id; delete rest.created_at;
   return rest;
 }
