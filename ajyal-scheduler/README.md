@@ -18,7 +18,13 @@ npx supabase status            # يعرض المفاتيح المحلية
 # 2) حسابات تجريبية للأدوار الثلاثة
 SUPABASE_SERVICE_ROLE_KEY=<من status> node scripts/create-demo-users.mjs
 
-# 3) الواجهة
+# 3) محرك الجدولة (Python + OR-Tools)
+cd services/engine
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/uvicorn ajyal_engine.api:app --host 127.0.0.1 --port 8000 &
+cd ../..
+
+# 4) الواجهة
 cd apps/web
 cp .env.example .env.local     # ضع المفاتيح من status
 npm install && npm run dev     # http://localhost:3000
@@ -33,11 +39,26 @@ npm install && npm run dev     # http://localhost:3000
 ## الاختبارات
 
 ```bash
-npx supabase test db                                   # pgTAP: القيود، كشف التعارض، RLS، الإدخال والاستيراد
+npx supabase test db                                   # pgTAP: القيود، كشف التعارض، RLS، الإدخال والاستيراد، حفظ نتيجة المحرك
+cd services/engine && .venv/bin/python -m pytest       # المحرك: كل قيد إلزامي، مدارس عشوائية بمدقق مستقل، المدرسة التجريبية كاملة
 cd apps/web && npm test                                # اختبارات الوحدة (Vitest)
 npx next build && npx next start &
-npm run e2e                                            # تكامل عبر المتصفح (المرحلتان 1 و2)
+npm run e2e                                            # تكامل عبر المتصفح (المراحل 1 و2 و3؛ المرحلة 3 تحتاج المحرك يعمل)
 ```
+
+## محرك الجدولة
+
+خدمة مستقلة (FastAPI) بلا حالة دائمة: الواجهة ترسل صفوف قاعدة البيانات كما هي، والمحرك يبني النموذج ويحله ويعيد النتيجة، ثم تحفظها قاعدة البيانات دفعة واحدة (`save_run_result`) بعد فحص مستقل للتعارضات.
+
+| المسار | الوظيفة |
+|---|---|
+| `GET /health` | حالة المحرك |
+| `POST /preflight` | فحص سعة سريع (ثوانٍ) برسائل عربية واقتراحات |
+| `POST /jobs` ثم `GET /jobs/{id}` | تشغيل الحل في الخلفية ومتابعة التقدم |
+
+- `ENGINE_URL` في `apps/web/.env.local` يشير إلى المحرك. لحمايته عند نشره على خادم ضع `ENGINE_API_KEY` في بيئة المحرك والواجهة معًا.
+- المحرك يستخدم كل أنوية المعالج؛ المهام تُنفذ واحدة تلو الأخرى. للمدرسة التجريبية (33 فصلًا، 58 معلمًا، 1155 حصة، 130 مناوبة) يظهر أول حل صحيح خلال نحو 15 ثانية، ثم تتحسن العدالة كلما طالت المهلة.
+- الوحدات: `model.py` (بناء المسألة من الصفوف)، `preflight.py` (الفحص المسبق)، `solver.py` (نموذج CP-SAT والتشخيص)، `validate.py` (مدقق مستقل)، `fairness.py` (العدالة).
 
 ## استيراد وتصدير Excel (اختياري)
 

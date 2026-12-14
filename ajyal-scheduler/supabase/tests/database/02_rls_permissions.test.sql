@@ -5,6 +5,8 @@ select plan(18);
 
 -- عزل الاختبار عن المستخدمين الموجودين محليًا (تُستعاد بعد rollback)
 delete from public.audit_logs;
+-- الاختبار يعدّ الإصدارات الظاهرة: نبدأ دون إصدارات سابقة (مثل مسودات اختبار الواجهة)
+delete from public.schedule_versions where status = 'draft';
 delete from auth.users;
 
 -- مستخدمون: أول مستخدم يصبح مديرًا تلقائيًا، والبقية مشاهدون

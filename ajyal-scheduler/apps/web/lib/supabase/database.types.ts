@@ -501,14 +501,14 @@ isOneToOne: false
                   ]
                 },"schedule_runs": {
                   Row: {
-                    "academic_year_id": string,"created_at": string,"created_by": string | null,"error": string | null,"fairness_score": number | null,"finished_at": string | null,"id": string,"input_snapshot": Json | null,"objective": number | null,"params": NonNullable<Json>,"progress": number,"progress_message": string | null,"school_id": string,"solver_stats": Json | null,"stage_ids": (string)[],"started_at": string | null,"status": string,"summary": Json | null
+                    "academic_year_id": string,"created_at": string,"created_by": string | null,"engine_job_id": string | null,"error": string | null,"fairness_score": number | null,"finished_at": string | null,"id": string,"input_snapshot": Json | null,"objective": number | null,"params": NonNullable<Json>,"progress": number,"progress_message": string | null,"school_id": string,"solver_stats": Json | null,"stage_ids": (string)[],"started_at": string | null,"status": string,"summary": Json | null,"version_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year_id": string,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"fairness_score"?: number | null,"finished_at"?: string | null,"id"?: string,"input_snapshot"?: Json | null,"objective"?: number | null,"params"?: NonNullable<Json>,"progress"?: number,"progress_message"?: string | null,"school_id"?: string,"solver_stats"?: Json | null,"stage_ids"?: (string)[],"started_at"?: string | null,"status"?: string,"summary"?: Json | null
+                    "academic_year_id": string,"created_at"?: string,"created_by"?: string | null,"engine_job_id"?: string | null,"error"?: string | null,"fairness_score"?: number | null,"finished_at"?: string | null,"id"?: string,"input_snapshot"?: Json | null,"objective"?: number | null,"params"?: NonNullable<Json>,"progress"?: number,"progress_message"?: string | null,"school_id"?: string,"solver_stats"?: Json | null,"stage_ids"?: (string)[],"started_at"?: string | null,"status"?: string,"summary"?: Json | null,"version_id"?: string | null
                   }
                   Update: {
-                    "academic_year_id"?: string,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"fairness_score"?: number | null,"finished_at"?: string | null,"id"?: string,"input_snapshot"?: Json | null,"objective"?: number | null,"params"?: NonNullable<Json>,"progress"?: number,"progress_message"?: string | null,"school_id"?: string,"solver_stats"?: Json | null,"stage_ids"?: (string)[],"started_at"?: string | null,"status"?: string,"summary"?: Json | null
+                    "academic_year_id"?: string,"created_at"?: string,"created_by"?: string | null,"engine_job_id"?: string | null,"error"?: string | null,"fairness_score"?: number | null,"finished_at"?: string | null,"id"?: string,"input_snapshot"?: Json | null,"objective"?: number | null,"params"?: NonNullable<Json>,"progress"?: number,"progress_message"?: string | null,"school_id"?: string,"solver_stats"?: Json | null,"stage_ids"?: (string)[],"started_at"?: string | null,"status"?: string,"summary"?: Json | null,"version_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -522,6 +522,12 @@ isOneToOne: false
       columns: ["school_id"]
 isOneToOne: false
       referencedRelation: "schools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "schedule_runs_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "schedule_versions"
       referencedColumns: ["id"]
     }
                   ]
@@ -990,6 +996,9 @@ isOneToOne: false
                            },
 "replace_periods":
 { Args: { "p_profile": string,"p_rows": Json }; Returns: number
+                           },
+"save_run_result":
+{ Args: { "p": Json,"p_run": string }; Returns: Json
                            },
 "save_teacher":
 { Args: { "p": Json }; Returns: string

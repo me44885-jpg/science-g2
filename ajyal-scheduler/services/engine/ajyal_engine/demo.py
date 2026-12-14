@@ -201,7 +201,7 @@ def build() -> dict[str, list[dict]]:
                 "specialization": name, "color": color, "display_tag": tag,
                 "default_weekly_periods": low if sid == LOWER else u56 or u4,
                 "double_periods_per_week": dbl, "allow_last_period": code != "STC",
-                "max_per_day": 2 if code in ("ARB", "MTH") else 1,
+                "max_per_day": 2 if code in ("ARB", "MTH") or dbl else 1,
                 "required_room_type": room,
             })
 

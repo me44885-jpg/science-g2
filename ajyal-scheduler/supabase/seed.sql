@@ -89,7 +89,7 @@ insert into public.subjects (allow_last_period, code, color, default_weekly_peri
   (true, 'ART', '#92400E', 2, null, 0, '841fb015-947e-5da0-9bfb-9a253cf2817e', 1, 'تربية فنية', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'تربية فنية', 'd5c7be69-3674-5262-a9ab-487a1d25194a'),
   (true, 'PE', '#2563EB', 2, null, 0, 'f423995e-7a50-522d-99c4-dee4553d4a22', 1, 'تربية بدنية', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'تربية بدنية', 'd5c7be69-3674-5262-a9ab-487a1d25194a'),
   (true, 'SWM', '#67E8F9', 1, null, 0, 'e824dad1-ea07-5d3e-a804-7c67d9087b5b', 1, 'سباحة', 'pool', 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'سباحة', 'd5c7be69-3674-5262-a9ab-487a1d25194a'),
-  (false, 'STC', '#60A5FA', 2, null, 1, 'a5b307ce-e7ee-515b-ac33-ce7228260977', 1, 'علوم وتكنولوجيا', 'lab_science_tech', 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'علوم وتكنولوجيا', 'd5c7be69-3674-5262-a9ab-487a1d25194a'),
+  (false, 'STC', '#60A5FA', 2, null, 1, 'a5b307ce-e7ee-515b-ac33-ce7228260977', 2, 'علوم وتكنولوجيا', 'lab_science_tech', 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'علوم وتكنولوجيا', 'd5c7be69-3674-5262-a9ab-487a1d25194a'),
   (true, 'ARB', '#1D4ED8', 5, null, 0, '23527f0f-d5cb-59d6-ab3a-c835df4019b7', 2, 'اللغة العربية', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'اللغة العربية', '429ff2f7-8ecf-5343-accb-c8af6cfcf106'),
   (true, 'MTH', '#10B981', 5, 'وزاري/متقدمة/مستقبلية', 0, 'cf319bd1-a3e7-51fc-b146-6f131d10d3dd', 2, 'رياضيات', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'رياضيات', '429ff2f7-8ecf-5343-accb-c8af6cfcf106'),
   (true, 'MTE', '#DC2626', 2, null, 0, 'd83b399c-9311-517d-809e-da82197dc706', 1, 'Math', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'Math', '429ff2f7-8ecf-5343-accb-c8af6cfcf106'),
@@ -104,7 +104,7 @@ insert into public.subjects (allow_last_period, code, color, default_weekly_peri
   (true, 'ART', '#92400E', 1, null, 0, '0df3cab0-2c2f-5ca8-9390-a104801d3fe4', 1, 'تربية فنية', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'تربية فنية', '429ff2f7-8ecf-5343-accb-c8af6cfcf106'),
   (true, 'PE', '#2563EB', 2, null, 0, '5d3e082e-ecac-5ffd-81f2-559affc0b0b8', 1, 'تربية بدنية', null, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'تربية بدنية', '429ff2f7-8ecf-5343-accb-c8af6cfcf106'),
   (true, 'SWM', '#67E8F9', 1, null, 0, 'c00da59b-e8f6-53a7-b2de-7dcacb59c812', 1, 'سباحة', 'pool', 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'سباحة', '429ff2f7-8ecf-5343-accb-c8af6cfcf106'),
-  (false, 'STC', '#60A5FA', 2, null, 1, '8d8fd09d-361a-5db3-b6ec-5a2165d4a3ea', 1, 'علوم وتكنولوجيا', 'lab_science_tech', 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'علوم وتكنولوجيا', '429ff2f7-8ecf-5343-accb-c8af6cfcf106');
+  (false, 'STC', '#60A5FA', 2, null, 1, '8d8fd09d-361a-5db3-b6ec-5a2165d4a3ea', 2, 'علوم وتكنولوجيا', 'lab_science_tech', 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'علوم وتكنولوجيا', '429ff2f7-8ecf-5343-accb-c8af6cfcf106');
 
 insert into public.teachers (can_do_duty, daily_max, daily_min, employee_code, full_name, id, is_demo, max_duties_per_week, school_id, short_name, specialization, weekly_load_max, weekly_load_target) values
   (true, 6, 0, 'DEMO-001', 'أحمد الحربي', '14a297e1-e20a-56cd-99e5-cf754aefb1f1', true, 4, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 'أحمد حربي', 'لغة إنجليزية (محادثة)', 24, 23),
