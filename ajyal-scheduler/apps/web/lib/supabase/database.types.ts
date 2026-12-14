@@ -1000,6 +1000,9 @@ isOneToOne: false
 "import_data":
 { Args: { "p": Json }; Returns: Json
                            },
+"log_export":
+{ Args: { "p_details": Json,"p_version": string }; Returns: undefined
+                           },
 "my_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

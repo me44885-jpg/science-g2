@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarX2, Pencil, Printer } from "lucide-react";
+import { CalendarX2, FileSpreadsheet, FileText, Pencil, Printer } from "lucide-react";
 import { Sheet, index, viewItems, type ViewKind } from "@/components/sheets/sheets";
 import { TimetableControls } from "@/components/timetables/controls";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +48,13 @@ export default async function TimetablesPage({ searchParams }: { searchParams: P
     return `/print/${vid}?${u}`;
   };
   const [st, sv] = STATUS[v.status] ?? ["", "muted"];
+  // تصدير ما يُعرض: الورقة الحالية، أو كل أوراق العرض الشامل
+  const ex = (format: string) => {
+    const u = new URLSearchParams({ v: vid, format, view });
+    if (view !== "school" && stage) u.set("stage", stage);
+    if (view !== "school" && id) u.set("id", id);
+    return `/api/export?${u}`;
+  };
 
   return (
     <div className="space-y-4">
@@ -62,6 +69,8 @@ export default async function TimetablesPage({ searchParams }: { searchParams: P
         <div className="flex flex-wrap gap-2">
           {profile.can_write && v.status === "draft" ? <Button variant="outline" asChild><Link href={`/versions/${vid}/edit`}><Pencil /> تعديل الجدول</Link></Button> : null}
           {view !== "school" && id ? <Button variant="outline" asChild><Link href={q({ id, auto: "1" })} target="_blank"><Printer /> طباعة هذه الورقة</Link></Button> : null}
+          <Button variant="outline" asChild><a href={ex("xlsx")}><FileSpreadsheet className="text-emerald-600" /> Excel</a></Button>
+          <Button variant="outline" asChild><a href={ex("pdf")}><FileText className="text-red-600" /> PDF</a></Button>
           <Button asChild><Link href={q({ all: "1", auto: "1" })} target="_blank"><Printer /> طباعة الكل ({view === "school" ? ids.length : items.length})</Link></Button>
         </div>
       </div>

@@ -877,7 +877,8 @@ insert into public.scheduling_rules (academic_year_id, code, id, is_enabled, is_
   ('4b3f883d-faf8-5d85-a147-5d9706f13437', 'teacher_preferences', '5b202299-f0f5-533e-8d70-9497209b8f2e', true, false, 'مراعاة تفضيلات المعلمين', '{}'::jsonb, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 1),
   ('4b3f883d-faf8-5d85-a147-5d9706f13437', 'minimize_stage_switch', 'c4a63393-8c68-541a-bb20-bdc9064d23d8', true, false, 'تقليل تنقل المعلم بين المراحل في اليوم', '{}'::jsonb, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 6),
   ('4b3f883d-faf8-5d85-a147-5d9706f13437', 'avoid_lesson_duty_lesson', '94d4900e-7f94-5722-ae8b-1ae9853fcfd3', true, false, 'تجنب حصة ثم مناوبة ثم حصة', '{}'::jsonb, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 4),
-  ('4b3f883d-faf8-5d85-a147-5d9706f13437', 'homeroom_early', 'a2e85097-bce8-534b-a216-2820e5cdb5f7', true, false, 'حصص معلم الفصل في بداية اليوم (الأولية)', '{}'::jsonb, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 2);
+  ('4b3f883d-faf8-5d85-a147-5d9706f13437', 'vary_subject_periods', 'e1bf5bde-337f-54e3-98d3-200bf60b96cf', true, false, 'تنويع أوقات المادة خلال الأسبوع (بداية اليوم ووسطه وآخره)', '{}'::jsonb, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 6),
+  ('4b3f883d-faf8-5d85-a147-5d9706f13437', 'homeroom_early', 'a2e85097-bce8-534b-a216-2820e5cdb5f7', false, false, 'حصص معلم الفصل في بداية اليوم (الأولية)', '{}'::jsonb, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 2);
 
 insert into public.duty_periods (end_time, id, kind, name, report_minutes_before, school_id, sort_order, stage_id, start_time) values
   ('07:15', 'f6c8049c-2e87-54b1-9615-1ddfc78e0ed7', 'start_of_day', 'مناوبة بداية الدوام', 0, 'd335e276-3a99-5e4a-830c-09b22a39dcad', 0, 'd5c7be69-3674-5262-a9ab-487a1d25194a', '06:30'),

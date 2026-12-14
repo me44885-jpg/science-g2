@@ -373,13 +373,15 @@ def build() -> dict[str, list[dict]]:
         ("teacher_preferences", "مراعاة تفضيلات المعلمين", False, 1, {}),
         ("minimize_stage_switch", "تقليل تنقل المعلم بين المراحل في اليوم", False, 6, {}),
         ("avoid_lesson_duty_lesson", "تجنب حصة ثم مناوبة ثم حصة", False, 4, {}),
-        ("homeroom_early", "حصص معلم الفصل في بداية اليوم (الأولية)", False, 2, {}),
+        ("vary_subject_periods", "تنويع أوقات المادة خلال الأسبوع (بداية اليوم ووسطه وآخره)", False, 6, {}),
+        # معطّلة افتراضيًا: تثبّت مادة معلم الفصل في الحصة الأولى كل يوم
+        ("homeroom_early", "حصص معلم الفصل في بداية اليوم (الأولية)", False, 2, {"disabled": True}),
     ]
     for code, name, hard, weight, params in rules:
         T["scheduling_rules"].append({
             "id": uid("rule", code), "school_id": SCHOOL_ID, "academic_year_id": YEAR_ID,
-            "code": code, "name": name, "is_hard": hard, "is_enabled": True,
-            "weight": weight, "params": params,
+            "code": code, "name": name, "is_hard": hard, "is_enabled": not params.get("disabled"),
+            "weight": weight, "params": {k: v for k, v in params.items() if k != "disabled"},
         })
 
     # ----------------------------------------------------------------- المناوبات (من نموذج المدرسة)

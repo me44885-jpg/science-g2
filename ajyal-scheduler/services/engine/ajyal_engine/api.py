@@ -15,12 +15,15 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 
+from .export import render
+from .fairness import fairness
 from .model import build_problem
 from .preflight import preflight
 from .solver import Options, solve
+from .validate import validate
 
 app = FastAPI(title="Ajyal Scheduler Engine", version="1.0")
 _pool = ThreadPoolExecutor(max_workers=1)
@@ -121,3 +124,37 @@ def get_job(job_id: str) -> dict:
     if job["status"] == "done":
         out["result"] = job["result"]
     return out
+
+
+class ExportInput(BaseModel):
+    format: str = Field(pattern="^(xlsx|pdf)$")
+    doc: dict[str, Any]
+
+
+@app.post("/export", dependencies=[Depends(auth)])
+def export(inp: ExportInput) -> Response:
+    """يرسم نموذج مستند إلى Excel أو PDF (انظر export.py)"""
+    if len(inp.doc.get("pages", [])) > 400:
+        raise HTTPException(413, "المستند أكبر من الحد المسموح (400 صفحة)")
+    try:
+        data, mime = render(inp.format, inp.doc)
+    except (KeyError, ValueError, TypeError, IndexError) as e:
+        traceback.print_exc()
+        raise HTTPException(422, f"نموذج المستند غير صالح: {e}") from e
+    return Response(data, media_type=mime)
+
+
+class EvaluateInput(Input):
+    solution: dict[str, list[dict[str, Any]]]
+
+
+@app.post("/evaluate", dependencies=[Depends(auth)])
+def evaluate(inp: EvaluateInput) -> dict:
+    """يقيس العدالة ويعيد فحص القيود على جدول محفوظ (بعد التعديل اليدوي مثلًا)"""
+    p = _problem(inp)
+    sol = {"entries": [e for e in inp.solution.get("entries", []) if e.get("classroom_id") in p.classrooms],
+           "duties": [d for d in inp.solution.get("duties", []) if d.get("duty_requirement_id") in {x.requirement for x in p.duties}]}
+    try:
+        return {"fairness": fairness(p, sol), "violations": validate(p, sol)}
+    except KeyError as e:
+        raise HTTPException(422, f"الجدول يشير إلى بيانات غير موجودة: {e}") from e

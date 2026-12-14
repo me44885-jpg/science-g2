@@ -12,9 +12,9 @@ const TABLES: Record<string, string> = {
   teacher_subjects: "تأهيل المعلمين", teacher_stage_assignments: "مراحل المعلمين", rooms: "الغرف",
   duty_locations: "مواقع المناوبة", duty_periods: "أوقات المناوبة", duty_requirements: "احتياج المناوبة",
   schedule_runs: "تشغيل المحرك", schedule_versions: "الإصدارات", schedule_entries: "الحصص",
-  duty_assignments: "المناوبات", excel_import: "استيراد Excel", teacher_availability: "توفر المعلمين", teacher_preferences: "تفضيلات المعلمين", duty_sheets: "أوراق المناوبة", user_profiles: "المستخدمون", user_permissions: "الصلاحيات", scheduling_rules: "القواعد",
+  duty_assignments: "المناوبات", excel_import: "استيراد Excel", export: "تصدير الجداول والتقارير", teacher_availability: "توفر المعلمين", teacher_preferences: "تفضيلات المعلمين", duty_sheets: "أوراق المناوبة", user_profiles: "المستخدمون", user_permissions: "الصلاحيات", scheduling_rules: "القواعد",
 };
-const ACTION = { INSERT: { l: "إضافة", v: "success" }, UPDATE: { l: "تعديل", v: "default" }, DELETE: { l: "حذف", v: "destructive" }, IMPORT: { l: "استيراد", v: "navy" } } as const;
+const ACTION = { INSERT: { l: "إضافة", v: "success" }, UPDATE: { l: "تعديل", v: "default" }, DELETE: { l: "حذف", v: "destructive" }, IMPORT: { l: "استيراد", v: "navy" }, EXPORT: { l: "تصدير", v: "muted" } } as const;
 
 const FIELDS: Record<string, string> = {
   name: "الاسم", full_name: "الاسم", short_name: "الاسم المختصر", branding: "الهوية والترويسة", logo_path: "الشعار",
@@ -26,6 +26,10 @@ const FIELDS: Record<string, string> = {
 
 const IMPORT_LABELS: Record<string, string> = { subjects: "مواد", teachers: "معلمون", classrooms: "فصول", requirements: "أنصبة" };
 function describe(row: { action?: string; old_data: unknown; new_data: unknown }) {
+  if (row.action === "EXPORT") {
+    const n = (row.new_data ?? {}) as { title?: string; format?: string; pages?: number };
+    return `${n.title ?? ""} — ${n.format === "pdf" ? "PDF" : "Excel"} (${n.pages ?? 0} صفحة)`;
+  }
   if (row.action === "IMPORT") {
     const st = (row.new_data ?? {}) as Record<string, { new: number; updated: number }>;
     return Object.entries(st).filter(([, v]) => v.new || v.updated)

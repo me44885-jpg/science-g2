@@ -523,6 +523,41 @@ class Builder:
                 m.Add(has[d1] + has[d2] - 1 <= v)
                 self.penal("spread_subject", v)
 
+        # تنويع أوقات المادة: لا تُثبَّت المادة في الحصة نفسها كل يوم، وتتوزع بين بداية اليوم ووسطه وآخره
+        if self.p.on("vary_subject_periods"):
+            for i, q in enumerate(p.requirements):
+                st = p.stages[q.stage]
+                if q.weekly < 2:
+                    continue
+                by_no: dict[int, list] = defaultdict(list)
+                for d in st.days:
+                    for s in st.by_day.get(d, []):
+                        if (i, s.idx) in self.x:
+                            by_no[s.period].append(self.x[(i, s.idx)])
+                if not by_no:
+                    continue
+                nos = sorted(by_no)
+                # الحصة نفسها في أكثر من يوم (المادة اليومية تُسمح لها بتكرار محدود)
+                cap = max(1, math.ceil(q.weekly / len(nos)))
+                for no in nos:
+                    if len(by_no[no]) <= cap:
+                        continue
+                    v = m.NewIntVar(0, len(by_no[no]), "")
+                    m.Add(v >= sum(by_no[no]) - cap)
+                    self.penal("vary_subject_periods", v)
+                # ثلث اليوم: بداية/وسط/آخر
+                if q.weekly >= 3 and len(nos) >= 3:
+                    third = len(nos) / 3
+                    parts = [[n for k, n in enumerate(nos) if int(k // third) == j] for j in range(3)]
+                    cap3 = math.ceil(q.weekly / 3) + (1 if q.weekly >= 6 else 0)
+                    for part in parts:
+                        xs = [x for n in part for x in by_no[n]]
+                        if len(xs) <= cap3:
+                            continue
+                        v = m.NewIntVar(0, len(xs), "")
+                        m.Add(v >= sum(xs) - cap3)
+                        self.penal("vary_subject_periods", v, 2)
+
         # معلم الفصل في الحصة الأولى
         for cid, c in p.classrooms.items():
             if not c.homeroom:
@@ -743,6 +778,15 @@ def solve(p: Problem, opts: Options | None = None, cb: Progress | None = None) -
     return {"status": "infeasible", "stage": "timeout", "issues": issues, "entries": [], "duties": [], "stats": stats}
 
 
+def same_period_repeats(sol: dict) -> int:
+    """عدد مرات تكرار المادة للفصل في رقم الحصة نفسه في أيام مختلفة (بعد أول مرة).
+    المادة اليومية (5 حصص فأكثر) يُسمح لها بتكرار واحد لكل رقم حصة."""
+    from collections import Counter
+    by = Counter((e["classroom_id"], e["subject_id"], e["period_no"]) for e in sol.get("entries", []))
+    weekly = Counter((e["classroom_id"], e["subject_id"]) for e in sol.get("entries", []))
+    return sum(max(0, n - (2 if weekly[(c, s)] >= 8 else 1)) for (c, s, _), n in by.items())
+
+
 def soft_report(p: Problem, sol: dict, fair: dict) -> list[dict]:
     """تحذيرات القيود التفضيلية التي لم تتحقق بالكامل (ملخصة)"""
     out = []
@@ -758,6 +802,11 @@ def soft_report(p: Problem, sol: dict, fair: dict) -> list[dict]:
         if n and p.on(code):
             ts = [t["teacher_id"] for t in fair["teachers"] if t.get(key)]
             out.append(issue("soft", code, f"{label}: {n}", "", teacher_ids=ts[:20], count=n))
+    if p.on("vary_subject_periods"):
+        rep = same_period_repeats(sol)
+        if rep:
+            out.append(issue("soft", "vary_subject_periods",
+                             f"مواد تكررت في رقم الحصة نفسه لأكثر من يوم: {rep}", "يمكن تحريكها يدويًا من شاشة التعديل"))
     for t in fair["teachers"]:
         if t["score"] < 60:
             out.append(issue("soft", "low_fairness", f"درجة عدالة منخفضة لـ {t['name']}: {t['score']}", "راجع توزيع حصصه ومناوباته يدويًا",

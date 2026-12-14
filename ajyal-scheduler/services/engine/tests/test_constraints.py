@@ -371,3 +371,30 @@ def test_disabled_rule_is_not_enforced():
     s.rule("subject_max_per_day", is_enabled=False)
     _, r2 = run(s)
     assert r2["status"].startswith("complete")
+
+
+# ------------------------------------------------- تنويع أوقات المادة (تفضيلي)
+def test_subject_is_not_pinned_to_the_same_period_every_day():
+    """مادة يومية مع معلم الفصل: لا تُثبَّت في الحصة الأولى كل يوم، بل تتوزع بين أول اليوم ووسطه وآخره"""
+    s = School()
+    st = s.stage("أ", timeline("07:00", 6, 45, {3: 20}))
+    home = s.teacher("معلم الفصل", [st], [], target=30)
+    subs = [s.subject(st, n) for n in ("لغتي", "رياضيات", "علوم")]
+    for t in subs:
+        s.T["teacher_subjects"].append({"teacher_id": home, "subject_id": t})
+    c = s.classroom(st, "1/أ", homeroom=home)
+    s.need(c, subs[0], 5, teacher=home)
+    s.need(c, subs[1], 5, teacher=home)
+    s.need(c, subs[2], 3, teacher=home)
+    s.rule("homeroom_early", is_enabled=False)
+    p, r = run(s)
+    assert r["status"].startswith("complete")
+    for sub in subs:
+        nos = [e["period_no"] for e in r["entries"] if e["subject_id"] == sub]
+        assert max(nos.count(n) for n in set(nos)) == 1, (sub, sorted(nos))
+        thirds = {(n - 1) * 3 // 6 for n in nos}
+        assert len(thirds) >= 2 if len(nos) >= 3 else True, (sub, sorted(nos))
+    # والقيد معطّل: المحرك لا يُلزم بشيء (يكفي أن يبقى الحل صحيحًا)
+    s.rule("vary_subject_periods", is_enabled=False)
+    p, r = run(s)
+    assert r["status"].startswith("complete") and validate(p, r) == []

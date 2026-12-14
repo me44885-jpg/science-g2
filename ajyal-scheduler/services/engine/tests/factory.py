@@ -17,7 +17,7 @@ HARD = ["class_no_overlap", "teacher_no_overlap", "teacher_qualified", "teacher_
         "duty_requires_free_adjacent"]
 SOFT = {"avoid_three_consecutive": 30, "minimize_gaps": 8, "balance_week": 10, "fair_last_periods": 15, "fair_duties": 20,
         "avoid_heavy_day": 10, "spread_subject": 3, "teacher_preferences": 1, "minimize_stage_switch": 6,
-        "avoid_lesson_duty_lesson": 4, "homeroom_early": 2}
+        "avoid_lesson_duty_lesson": 4, "homeroom_early": 2, "vary_subject_periods": 6}
 
 
 class School:
