@@ -1,0 +1,167 @@
+# «جدول أجيال المواهب» — التشغيل على خادم داخل المدرسة
+# التشغيل الأول: ./install.sh   (يولّد .env والمفاتيح، ويبني ويشغّل، وينشئ حساب المدير)
+# المنفذ الوحيد المكشوف للشبكة هو منفذ التطبيق (APP_PORT). قاعدة البيانات والمحرك داخليان فقط.
+name: ajyal
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  db:
+    <<: *restart
+    image: supabase/postgres:17.12.0.006
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?شغّل install.sh أولًا}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ:-Asia/Riyadh}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/roles.sql:/etc/postgresql.schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  auth:
+    <<: *restart
+    image: supabase/gotrue:v2.199.0
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: ${SITE_URL}
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: "28800"
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      # الحسابات ينشئها المدير من صفحة «المستخدمون» فقط؛ لا تسجيل ذاتي ولا بريد
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_PASSWORD_MIN_LENGTH: "8"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  rest:
+    <<: *restart
+    image: postgrest/postgrest:v16.7
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: "5000"
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+
+  storage:
+    <<: *restart
+    image: supabase/storage-api:v1.106.5
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_BACKEND: file
+      STORAGE_FILE_BACKEND_PATH: /var/lib/storage
+      FILE_SIZE_LIMIT: "5242880"
+      TENANT_ID: stub
+      REGION: local
+      STORAGE_S3_REGION: local
+      GLOBAL_S3_BUCKET: stub
+      STORAGE_S3_BUCKET: stub
+      IMAGE_TRANSFORMATION_ENABLED: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # بوابة داخلية تجمع خدمات قاعدة البيانات تحت عنوان واحد (لا تُكشف للشبكة)
+  gateway:
+    <<: *restart
+    image: nginx:1.27-alpine
+    depends_on: [auth, rest, storage]
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  # يطبّق ملفات قاعدة البيانات الجديدة (عند التثبيت وبعد كل تحديث) ثم يتوقف
+  migrate:
+    image: supabase/postgres:17.12.0.006
+    depends_on:
+      auth: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+    entrypoint: ["sh", "/scripts/migrate.sh"]
+    healthcheck: { disable: true }
+    volumes:
+      - ./db/migrate.sh:/scripts/migrate.sh:ro
+      - ../supabase/migrations:/migrations:ro
+    restart: "no"
+
+  engine:
+    <<: *restart
+    build: ../services/engine
+    image: ajyal/engine:latest
+    environment:
+      ENGINE_API_KEY: ${ENGINE_API_KEY}
+
+  web:
+    <<: *restart
+    build: ../apps/web
+    image: ajyal/web:latest
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      gateway: { condition: service_started }
+      engine: { condition: service_started }
+    environment:
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      ENGINE_URL: http://engine:8000
+      ENGINE_API_KEY: ${ENGINE_API_KEY}
+      TZ: ${TZ:-Asia/Riyadh}
+    ports:
+      - "${APP_PORT:-80}:3000"
+
+  # نسخة احتياطية ليلية (قاعدة البيانات + الشعارات) في مجلد backups، مع الاحتفاظ بآخر BACKUP_KEEP_DAYS يومًا
+  backup:
+    <<: *restart
+    image: supabase/postgres:17.12.0.006
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGHOST: db
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      BACKUP_HOUR: ${BACKUP_HOUR:-22}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      TZ: ${TZ:-Asia/Riyadh}
+    entrypoint: ["sh", "/scripts/backup.sh", "--loop"]
+    healthcheck: { disable: true }
+    volumes:
+      - ./db:/scripts:ro
+      - ./backups:/backups
+      - storage-data:/storage
+
+volumes:
+  db-data:
+  storage-data:

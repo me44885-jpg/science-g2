@@ -12,7 +12,7 @@ const ExcelJS = require("exceljs");
 const { createClient } = require("@supabase/supabase-js");
 
 const env = Object.fromEntries(readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
-const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const db = createClient(process.env.E2E_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL, process.env.E2E_SERVICE_ROLE_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.SHOTS_DIR;
 const TMP = mkdtempSync(join(tmpdir(), "ajyal-e2e-"));

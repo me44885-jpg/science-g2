@@ -1,0 +1,9 @@
+# يُضاف تلقائيًا عند وجود deploy/extra-ca.crt: يمرّر الشهادة لبناء الصور فقط (لا تُنسخ داخلها)
+services:
+  engine:
+    build: { context: ../services/engine, secrets: [extra_ca] }
+  web:
+    build: { context: ../apps/web, secrets: [extra_ca] }
+secrets:
+  extra_ca:
+    file: ./extra-ca.crt

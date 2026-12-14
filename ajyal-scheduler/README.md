@@ -5,8 +5,24 @@
 - التصميم: [`docs/01-architecture-and-plan.md`](docs/01-architecture-and-plan.md)
 - ما استُخلص من نماذج المدرسة: [`docs/02-findings-from-samples.md`](docs/02-findings-from-samples.md)
 - تقارير المراحل: [`docs/03-phase-reports.md`](docs/03-phase-reports.md)
+- **دليل الاستخدام:** [`docs/user-guide.md`](docs/user-guide.md)
+- **التشغيل على خادم المدرسة:** [`docs/school-server.md`](docs/school-server.md)
 
-## التشغيل محليًا
+## التشغيل على خادم المدرسة (الإنتاج)
+
+يكفي جهاز عليه Docker. كل الخدمات في `deploy/docker-compose.yml`، والمنفذ الوحيد المكشوف للشبكة هو منفذ التطبيق.
+
+```bash
+cd deploy
+./install.sh          # يولّد الأسرار، يبني ويشغّل، وينشئ حساب المدير
+./backup.sh           # نسخة احتياطية فورية (وهناك نسخة يومية تلقائية)
+./restore.sh backups/ajyal-….backup
+./update.sh           # بعد استلام نسخة جديدة من الكود
+```
+
+التفاصيل والمتطلبات وحل المشكلات في [`docs/school-server.md`](docs/school-server.md).
+
+## التشغيل محليًا (للتطوير)
 
 المتطلبات: Node 22 وDocker وPython 3.12+.
 
@@ -44,6 +60,8 @@ cd services/engine && .venv/bin/python -m pytest       # المحرك: كل قي
 cd apps/web && npm test                                # اختبارات الوحدة (Vitest)
 npx next build && npx next start &
 npm run e2e                                            # تكامل عبر المتصفح (المراحل 1–5؛ المرحلتان 3 و5 تحتاجان المحرك، و4 و5 تستخدمان الإصدار الذي تنشئه المرحلة 3)
+# المرحلة 6 على تثبيت جديد لخادم المدرسة (deploy/install.sh بلا --demo):
+BASE_URL=http://127.0.0.1:<المنفذ> ADMIN_EMAIL=… ADMIN_PASSWORD=… node e2e/phase6.e2e.mjs
 ```
 
 ## عرض الجداول وطباعتها والتعديل اليدوي
