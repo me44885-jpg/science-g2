@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { env } from "@/lib/env";
 
 /** عنوان محرك الجدولة (FastAPI) — على الخادم فقط */
-const ENGINE_URL = process.env.ENGINE_URL ?? "http://127.0.0.1:8000";
 
 export type EngineIssue = {
   severity: "hard" | "soft" | "info";
@@ -16,10 +16,10 @@ export class EngineError extends Error {}
 
 export async function engineFetch<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
-  if (process.env.ENGINE_API_KEY) headers["x-engine-key"] = process.env.ENGINE_API_KEY;
+  if (env.engineKey()) headers["x-engine-key"] = env.engineKey()!;
   let res: Response;
   try {
-    res = await fetch(ENGINE_URL + path, {
+    res = await fetch(env.engineUrl() + path, {
       ...init,
       headers,
       body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,

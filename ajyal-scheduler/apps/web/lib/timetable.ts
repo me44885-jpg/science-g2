@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { logoUrl } from "@/lib/logo";
 import { createClient } from "@/lib/supabase/server";
 
 /** فترة في اليوم الدراسي (حصة أو فسحة أو صلاة…) بأوقاتها — من التوقيت الافتراضي للمرحلة */
@@ -121,8 +122,8 @@ export const loadTimetable = cache(async (versionId: string): Promise<TimetableD
   const branding: Branding = {
     ...br,
     school_name: school?.name ?? "مدارس أجيال المواهب",
-    logo: school?.logo_path?.startsWith("http") ? school.logo_path : "/brand/logo.webp",
-    header_logos: br.header_logos ?? [],
+    logo: logoUrl(school?.logo_path),
+    header_logos: (br.header_logos ?? []).map(logoUrl),
     year_name: yearR.data?.name,
   };
 

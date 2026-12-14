@@ -16,8 +16,9 @@ export const NAV: NavItem[] = [
   { href: "/versions", label: "الإصدارات", icon: "GitBranch", phase: 4, group: "الجدولة", roles: ["admin", "scheduler"] },
   { href: "/reports", label: "التقارير والتصدير", icon: "FileSpreadsheet", phase: 5, group: "الجدولة" },
   { href: "/settings", label: "الإعدادات", icon: "Settings", phase: 1, group: "النظام", roles: ["admin"] },
+  { href: "/settings/years", label: "الأعوام الدراسية", icon: "CalendarRange", phase: 6, group: "النظام", roles: ["admin"] },
   { href: "/settings/users", label: "المستخدمون والصلاحيات", icon: "UserCog", phase: 1, group: "النظام", roles: ["admin"] },
   { href: "/audit", label: "سجل العمليات", icon: "History", phase: 1, group: "النظام", roles: ["admin"] },
 ];
 
-export const CURRENT_PHASE = 5;
+export const CURRENT_PHASE = 6;

@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Profile } from "@/lib/auth";
+import { storageUrl } from "@/lib/logo";
 import { loadTimetable, type TimetableData } from "@/lib/timetable";
 import { createClient } from "@/lib/supabase/server";
 import { REPORTS, reportPages, type ReportKind } from "./analytics";
@@ -22,8 +23,8 @@ const isView = (v?: string): v is TimetableView | "school" => !!v && v in VIEW_T
 /** الشعار data-URI ليُضمَّن في Excel/PDF (ملف محلي أو رابط عام) */
 async function logoData(src: string): Promise<string | undefined> {
   try {
-    if (/^https?:/.test(src)) {
-      const r = await fetch(src, { signal: AbortSignal.timeout(5000) });
+    if (src.startsWith("/files/")) {
+      const r = await fetch(storageUrl(src), { signal: AbortSignal.timeout(5000) });
       if (!r.ok) return undefined;
       return `data:${r.headers.get("content-type") ?? "image/png"};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
     }

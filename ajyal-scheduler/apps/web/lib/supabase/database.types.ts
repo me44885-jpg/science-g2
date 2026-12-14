@@ -991,6 +991,9 @@ isOneToOne: false
 "copy_version":
 { Args: { "p_kind"?: string,"p_name": string,"p_notes"?: string,"p_version": string }; Returns: string
                            },
+"create_academic_year":
+{ Args: { "p_copy_from"?: string,"p_ends": string,"p_make_current"?: boolean,"p_name": string,"p_starts": string }; Returns: string
+                           },
 "dashboard_stats":
 { Args: { "p_year": string }; Returns: Json
                            },
@@ -1014,6 +1017,9 @@ isOneToOne: false
                            },
 "save_teacher":
 { Args: { "p": Json }; Returns: string
+                           },
+"set_current_year":
+{ Args: { "p_year": string }; Returns: undefined
                            },
 "version_conflicts":
 { Args: { "p_version": string }; Returns: {

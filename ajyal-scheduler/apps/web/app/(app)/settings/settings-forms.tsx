@@ -59,16 +59,16 @@ export function LogoForm({ slot, label }: { slot: "school" | "header"; label: st
   );
 }
 
-export function HeaderLogos({ urls }: { urls: string[] }) {
+export function HeaderLogos({ urls, raw }: { urls: string[]; raw: string[] }) {
   const [pending, start] = useTransition();
   if (!urls.length) return <p className="text-sm text-muted-foreground">لا توجد شعارات إضافية للترويسة.</p>;
   return (
     <div className="flex flex-wrap gap-3">
-      {urls.map((u) => (
-        <div key={u} className="relative rounded-lg border bg-white p-2">
+      {urls.map((u, i) => (
+        <div key={raw[i]} className="relative rounded-lg border bg-white p-2">
           <Image src={u} alt="شعار في الترويسة" width={96} height={64} className="h-16 w-auto object-contain" unoptimized />
           <button disabled={pending} aria-label="حذف الشعار"
-            onClick={() => start(async () => { const r = await removeHeaderLogo(u); if (r.ok) toast.success(r.message); })}
+            onClick={() => start(async () => { const r = await removeHeaderLogo(raw[i]); if (r.ok) toast.success(r.message); })}
             className="absolute -left-2 -top-2 rounded-full bg-destructive p-1 text-white"><Trash2 className="size-3" /></button>
         </div>
       ))}

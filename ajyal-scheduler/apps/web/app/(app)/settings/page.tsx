@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentYear, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { logoUrl } from "@/lib/logo";
 import { DemoDataButton, HeaderLogos, LogoForm, SchoolForm } from "./settings-forms";
 
 export default async function SettingsPage() {
@@ -13,7 +14,7 @@ export default async function SettingsPage() {
     getCurrentYear(),
   ]);
   const branding = (school?.branding ?? {}) as Record<string, string> & { header_logos?: string[] };
-  const logo = school?.logo_path?.startsWith("http") ? school.logo_path : "/brand/logo.webp";
+  const logo = logoUrl(school?.logo_path);
 
   return (
     <>
@@ -39,7 +40,7 @@ export default async function SettingsPage() {
             <CardDescription>مثل شعار وزارة التعليم أو رؤية 2030، كما في نماذج المدرسة</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <HeaderLogos urls={branding.header_logos ?? []} />
+            <HeaderLogos urls={(branding.header_logos ?? []).map(logoUrl)} raw={branding.header_logos ?? []} />
             <LogoForm slot="header" label="إضافة شعار" />
           </CardContent>
         </Card>

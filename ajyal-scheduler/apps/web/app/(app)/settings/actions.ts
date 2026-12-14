@@ -47,7 +47,7 @@ export async function uploadLogo(_: ActionResult, fd: FormData): Promise<ActionR
   const path = `${profile.school_id}/${slot}-${Date.now()}.${ext}`;
   const { error } = await supabase.storage.from("branding").upload(path, file, { contentType: file.type, upsert: true });
   if (error) return { error: "تعذر رفع الصورة: " + error.message };
-  const url = supabase.storage.from("branding").getPublicUrl(path).data.publicUrl;
+  const url = `/files/branding/${path}`;   // يُخدم عبر التطبيق (app/files)
   if (slot === "school") {
     await supabase.from("schools").update({ logo_path: url }).eq("id", profile.school_id);
   } else {

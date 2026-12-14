@@ -3,11 +3,12 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCurrentYear, getProfile } from "@/lib/auth";
+import { logoUrl } from "@/lib/logo";
 import { logout } from "../(auth)/login/actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [profile, year] = await Promise.all([getProfile(), getCurrentYear()]);
-  const logo = profile.logo_path?.startsWith("http") ? profile.logo_path : "/brand/logo.webp";
+  const logo = logoUrl(profile.logo_path);
   return (
     <div className="flex min-h-screen">
       <Sidebar role={profile.role_code} schoolName={profile.school_name} logo={logo} />

@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { EngineError } from "@/lib/engine";
+import { env } from "@/lib/env";
 import { ExportError, buildDoc, fileName } from "@/lib/reports/build";
 import { createClient } from "@/lib/supabase/server";
 
-const ENGINE_URL = process.env.ENGINE_URL ?? "http://127.0.0.1:8000";
 const MIME = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   pdf: "application/pdf",
@@ -27,10 +27,10 @@ export async function GET(req: NextRequest) {
     const { doc } = await buildDoc({ version, view: sp.get("view") ?? undefined, report: sp.get("report") ?? undefined,
       stage: sp.get("stage") ?? undefined, id: sp.get("id") ?? undefined, all: sp.get("all") === "1" }, profile);
     const headers: Record<string, string> = { "content-type": "application/json" };
-    if (process.env.ENGINE_API_KEY) headers["x-engine-key"] = process.env.ENGINE_API_KEY;
+    if (env.engineKey()) headers["x-engine-key"] = env.engineKey()!;
     let res: Response;
     try {
-      res = await fetch(`${ENGINE_URL}/export`, { method: "POST", headers, body: JSON.stringify({ format, doc }),
+      res = await fetch(`${env.engineUrl()}/export`, { method: "POST", headers, body: JSON.stringify({ format, doc }),
         cache: "no-store", signal: AbortSignal.timeout(120_000) });
     } catch {
       throw new EngineError("تعذّر الاتصال بمحرك الجدولة لإنشاء الملف. تأكد من تشغيله.");
