@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*.local
+.env
+supabase/.temp/
+supabase/.branches/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+playwright-report/
+test-results/
+coverage/
+# بيانات المدرسة الحقيقية لا تُرفع إلى المستودع العام
+private-data/
