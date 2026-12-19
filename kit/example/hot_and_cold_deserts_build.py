@@ -11,7 +11,9 @@ def top(theme='hot'):
   <div class="stripe"><i></i><i></i><i></i><i></i></div>'''
 def foot(n): return f'<div class="foot{" ev" if n%2==0 else ""}"><span class="ft">Hot and Cold Deserts</span><span class="fm">Chapter 4 · Lesson 1</span><span class="pn">{n}</span></div>'
 def page(n, cls, body, theme='hot'):
-    return f'<section class="page {theme} {cls}" id="p{n}">\n  {top(theme)}\n  {body}\n  {foot(n)}\n</section>'
+    t = top(theme)
+    if n == 34: t = t.replace('<span class="k">Chapter 4 · Lesson 1</span><span class="t">Hot and Cold Deserts</span>', '<span class="k">Chapter 4 · Lessons 1 &amp; 2</span><span class="t">Hot and Cold Deserts · Forests</span>')
+    return f'<section class="page {theme} {cls}" id="p{n}">\n  {t}\n  {body}\n  {foot(n)}\n</section>'
 def listen(i, title):
     url = f'https://me44885-jpg.github.io/science-g2/listen/qr{i}.html'
     return f'<a class="listen" href="{url}"><img src="{IMG}qr_a{i}.png" alt="QR code: listen to {title}"><div><div class="k"><i data-icon="headphones"></i>Scan or click</div><div class="t">{title}</div><small>Click or scan to listen</small></div></a>'
